@@ -1,0 +1,18 @@
+# Dúvidas para esclarecimento com os stakeholders
+
+As dúvidas abaixo vêm das lacunas apontadas no walkthrough e no backlog das quatro features do escopo. Quando não há resultado verificável, o cenário registra **NÃO DEFINIDO**; nenhuma regra foi presumida.
+
+| Código | Requisito | Dúvida | Cenários |
+|---|---|---|---|
+| D01 | 23838 / CA02 25103 | O arquivo contém todos os resultados da consulta ou somente os registros da página atual? Há outras colunas e qual a unidade do valor? | UC001 |
+| D02 | 23838 / CA04 25105 | Qual mensagem deve ser exibida e quais situações caracterizam falha de exportação? | UC002 |
+| D03 | 23842 / CA01 25110 | Quais são os indicadores de desempenho da usina e como é calculada a geração atual? | UC003 |
+| D04 | 23842 / CA03 25112 | Em quais condições (ambiente, carga e usuários) se mede o limite de 2 segundos do RNF-03? | UC003 |
+| D05 | 23842 / CA02 25111 | O que ocorre se a atualização automática falhar? | UC004 |
+| D06 | 23842 / CA04 25113 | Como se define inversor offline e qual destaque visual exato deve aparecer? | UC005 |
+| D07 | 23842 / CA05 25114 | Como tratar perfis não listados e usuários sem autenticação? | UC006 |
+| D08 | 23865 / CA01-CA02 24952-24953 | O relatório inclui apenas divergências ou todas as faturas? Qual fórmula, base e tolerância definem a divergência? | UC007 |
+| D09 | 23865 / CA03 24956 | Qual formato do período: intervalo de meses, datas ou outro? | UC008 |
+| D10 | 23865 / CA04 24958 | A exportação respeita os filtros? Quais colunas inclui e como informa falha? | UC009 |
+| D11 | 23865 / CA05 24959 | Gestor e Tesoureiro são os únicos perfis? Como o acesso de outros perfis é negado? | UC010 |
+| D12 | 28874 (sem CA; US 28875 e Tasks 28876-28877) | Qual diferença em relação à exportação de medições 23838? Faltam perfis, formato, colunas, filtros, resultado de sucesso e de falha. | UC011 |
