@@ -7,6 +7,7 @@ from paineis.repositorio import carregar_medicoes
 from paineis.repositorio_dashboard import carregar_dashboard
 from paineis.servicos import filtrar_medicoes, gerar_csv, gerar_excel
 from paineis.permissoes import acesso_dashboard_requerido
+from paineis.repositorio_divergencias import carregar_relatorio_divergencias
 
 
 def pagina_inclusao_painel(request):
@@ -62,6 +63,15 @@ def consulta_medicoes(request):
             contexto["erro_exportacao"] = "Não foi possível exportar as medições."
 
     return render(request, "paineis/medicoes.html", contexto)
+
+
+def visualizar_relatorio_divergencias(request):
+    registros = carregar_relatorio_divergencias()
+    return render(
+        request,
+        "paineis/relatorio_divergencias.html",
+        {"registros": registros},
+    )
 
 
 @acesso_dashboard_requerido

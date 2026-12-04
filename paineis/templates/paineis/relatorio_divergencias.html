@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Relatório de divergências</title>
+  <style>
+    body { margin: 0; background: #f3f6f4; color: #18332a; font: 16px/1.5 system-ui, sans-serif; }
+    main { margin: 0 auto; max-width: 1100px; padding: 2rem 1rem; }
+    .painel { background: white; border: 1px solid #dbe5df; border-radius: 12px; margin: 1rem 0; padding: 1.25rem; overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border-bottom: 1px solid #e5ece8; padding: .65rem; text-align: left; }
+    th { white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <nav><a href="/medicoes/">Medições</a></nav>
+      <h1>Relatório de divergências</h1>
+    </header>
+    <section class="painel" aria-label="Resultados de divergências">
+      <table>
+        <thead>
+          <tr>
+            <th>Mês/Ano</th>
+            <th>Usina</th>
+            <th>Energia medida</th>
+            <th>Energia faturada</th>
+            <th>Diferença absoluta</th>
+            <th>Diferença percentual</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for registro in registros %}
+            <tr data-testid="registro-divergencia">
+              <td>{{ registro.mes_ano }}</td>
+              <td>{{ registro.usina }}</td>
+              <td>{{ registro.energia_medida }}</td>
+              <td>{{ registro.energia_faturada }}</td>
+              <td>{{ registro.diferenca_absoluta }}</td>
+              <td>{{ registro.diferenca_percentual }}</td>
+              <td>{{ registro.status }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+  </main>
+</body>
+</html>

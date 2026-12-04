@@ -7,7 +7,10 @@
 <body>
   <main>
     <h1>Consulta de medições</h1>
-    <nav><a href="/dashboard/">Dashboard</a></nav>
+    <nav>
+      <a href="/dashboard/">Dashboard</a>
+      <a href="/relatorio-divergencias/">Relatório de divergências</a>
+    </nav>
     {% if erro_exportacao %}<p role="alert">{{ erro_exportacao }}</p>{% endif %}
     <form method="get" action="/medicoes/">
       <label for="data-inicial">Data inicial</label>
