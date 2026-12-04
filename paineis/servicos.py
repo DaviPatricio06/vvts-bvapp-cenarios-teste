@@ -26,17 +26,22 @@ def filtrar_medicoes(medicoes, filtros):
     ]
 
 
-def gerar_csv(medicoes):
-    """Gera CSV UTF-8 com BOM e as quatro colunas definidas no CA02."""
+def gerar_csv(medicoes, campos=CAMPOS_EXPORTACAO, cabecalhos=None):
+    """Gera CSV UTF-8 com BOM para os campos solicitados."""
     conteudo = io.StringIO(newline="")
-    escritor = csv.DictWriter(conteudo, fieldnames=CAMPOS_EXPORTACAO)
-    escritor.writeheader()
-    escritor.writerows(medicoes)
+    escritor = csv.writer(conteudo)
+    escritor.writerow(cabecalhos or campos)
+    escritor.writerows([[registro[campo] for campo in campos] for registro in medicoes])
     return ("\ufeff" + conteudo.getvalue()).encode("utf-8")
 
 
-def gerar_excel(medicoes):
-    """Gera uma planilha XLSX com as quatro colunas definidas no CA02."""
+def gerar_excel(
+    medicoes,
+    campos=CAMPOS_EXPORTACAO,
+    cabecalhos=None,
+    nome_folha="Medições",
+):
+    """Gera uma planilha XLSX com os campos solicitados."""
     namespace = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
     package_namespace = "http://schemas.openxmlformats.org/package/2006/relationships"
     office_namespace = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
@@ -44,9 +49,9 @@ def gerar_excel(medicoes):
 
     planilha = ET.Element(f"{{{namespace}}}worksheet")
     dados = ET.SubElement(planilha, f"{{{namespace}}}sheetData")
-    linhas = [CAMPOS_EXPORTACAO]
+    linhas = [cabecalhos or campos]
     linhas.extend(
-        [medicao[campo] for campo in CAMPOS_EXPORTACAO]
+        [medicao[campo] for campo in campos]
         for medicao in medicoes
     )
     for numero_linha, valores in enumerate(linhas, start=1):
@@ -66,7 +71,7 @@ def gerar_excel(medicoes):
     ET.SubElement(
         folhas,
         f"{{{namespace}}}sheet",
-        {"name": "Medições", "sheetId": "1", f"{{{office_namespace}}}id": "rId1"},
+        {"name": nome_folha, "sheetId": "1", f"{{{office_namespace}}}id": "rId1"},
     )
 
     relacionamentos = ET.Element(f"{{{package_namespace}}}Relationships")

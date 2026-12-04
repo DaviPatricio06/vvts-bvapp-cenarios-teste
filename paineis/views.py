@@ -10,6 +10,8 @@ from paineis.permissoes import acesso_dashboard_requerido
 from paineis.repositorio_divergencias import carregar_relatorio_divergencias
 from paineis.servicos_relatorio import (
     filtrar_relatorio_divergencias,
+    gerar_csv_relatorio,
+    gerar_excel_relatorio,
     opcoes_filtro_relatorio,
 )
 
@@ -71,11 +73,36 @@ def consulta_medicoes(request):
 
 def visualizar_relatorio_divergencias(request):
     todos_registros = carregar_relatorio_divergencias()
+    parametros = request.POST if request.method == "POST" else request.GET
     filtros = {
-        "usina": request.GET.get("usina", ""),
-        "mes_ano": request.GET.get("mes_ano", ""),
+        "usina": parametros.get("usina", ""),
+        "mes_ano": parametros.get("mes_ano", ""),
     }
     registros = filtrar_relatorio_divergencias(todos_registros, **filtros)
+
+    if request.method == "POST":
+        formato = request.POST.get("formato", "csv")
+        if formato == "excel":
+            resposta = HttpResponse(
+                gerar_excel_relatorio(registros),
+                content_type=(
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                ),
+            )
+            resposta["Content-Disposition"] = (
+                'attachment; filename="relatorio-divergencias.xlsx"'
+            )
+            return resposta
+
+        resposta = HttpResponse(
+            gerar_csv_relatorio(registros),
+            content_type="text/csv; charset=utf-8",
+        )
+        resposta["Content-Disposition"] = (
+            'attachment; filename="relatorio-divergencias.csv"'
+        )
+        return resposta
+
     return render(
         request,
         "paineis/relatorio_divergencias.html",

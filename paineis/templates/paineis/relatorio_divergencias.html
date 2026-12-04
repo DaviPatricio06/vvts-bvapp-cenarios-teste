@@ -63,6 +63,17 @@
           {% endfor %}
         </tbody>
       </table>
+      <form method="post" action="/relatorio-divergencias/">
+        {% csrf_token %}
+        <input type="hidden" name="usina" value="{{ filtros.usina }}">
+        <input type="hidden" name="mes_ano" value="{{ filtros.mes_ano }}">
+        <label for="formato-exportacao">Formato de exportação</label>
+        <select id="formato-exportacao" name="formato">
+          <option value="csv">CSV</option>
+          <option value="excel">Excel</option>
+        </select>
+        <button type="submit">Exportar relatório</button>
+      </form>
     </section>
   </main>
 </body>
