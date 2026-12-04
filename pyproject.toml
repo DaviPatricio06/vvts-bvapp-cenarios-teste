@@ -2,11 +2,10 @@
 name = "bvapp-didatico"
 version = "0.1.0"
 description = "Projeto didático do BVapp: testes funcionais e de resposta por requisito."
-authors = [{ name = "Matheus Yan Machado Santos" }]
+authors = [{ name = "Davi Patricio de Lima" }]
 requires-python = ">=3.12"
 dependencies = [
     "django>=5.2,<6.0",
-    "selenium>=4.25",
 ]
 
 [dependency-groups]

@@ -1,6 +1,6 @@
 # BVapp didático: cenários de teste
 
-Projeto individual de organização de cenários de teste do BVapp, elaborado a partir do backlog e do walkthrough de requisitos fornecidos. O escopo contém somente as quatro features indicadas:
+Mini projeto didático em Python/Django para demonstrar os cenários de teste do módulo BVapp, com interface web, persistência JSON, testes unitários e funcionais Playwright. O escopo vem do backlog e do walkthrough fornecidos e contempla estas quatro features:
 
 - 23838 — Exportação de medições (Epic 23761)
 - 23842 — Dashboard de indicadores (Epic 23761)
@@ -32,6 +32,7 @@ bvapp-cenarios-teste-main/
 │   ├── servicos.py                    # filtros e exportadores CSV/XLSX
 │   ├── views.py                       # consulta e download dos arquivos
 │   └── templates/                     # interface da consulta
+├── requirements.txt                   # instalação alternativa com pip
 ├── tests/                             # testes unitários dos UCs implementados
 ├── functional_tests/
 │   ├── conftest.py                    # servidor e dados JSON isolados
@@ -41,12 +42,13 @@ bvapp-cenarios-teste-main/
     ├── rastreabilidade.md             # critérios de aceitação x casos de uso
     ├── rastreabilidade-implementacao.md
     ├── evidencias-tdd.md
+    ├── roteiro-apresentacao.md
     └── duvidas_stakeholders.md        # lacunas sem regras inventadas
 ```
 
 Os arquivos `test_ucNNN_*.py` preservam os cenários recebidos. UC001 a UC010 possuem verificações executáveis; UC011 ainda é documentação e não deve ser considerado automação concluída.
 
-As quatro features somam 14 critérios de aceitação. A feature 28874 não possui CAs no backlog; o cenário registra essa lacuna sem criar requisitos.
+As features 23838, 23842 e 23865 somam 14 critérios de aceitação. A feature 28874 não possui CAs no backlog; o UC011 foi pulado por decisão do usuário e permanece registrado como lacuna, sem criar requisitos.
 
 ## Casos de uso
 
@@ -66,8 +68,34 @@ As quatro features somam 14 critérios de aceitação. A feature 28874 não poss
 
 ## Executar UC001
 
+### Pré-requisitos e instalação
+
+- Ubuntu/Linux com Python 3.12 ou superior;
+- `uv` instalado;
+- Chromium instalado pelo Playwright para rodar os testes funcionais.
+
+Na raiz do projeto, sincronize as dependências e instale o navegador:
+
 ```bash
-uv sync
+uv sync --group dev
+uv run playwright install chromium
+```
+
+Alternativamente, crie e ative um ambiente virtual e instale as dependências:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m playwright install chromium
+```
+
+### Configuração e execução
+
+Antes da primeira execução, aplique as migrações Django da autenticação e inicie o servidor:
+
+```bash
+uv run python manage.py migrate
 uv run python manage.py runserver
 ```
 
@@ -122,5 +150,61 @@ No UC008, o período usa o texto `MM/AAAA` dos dados e os dois filtros podem ser
 No UC009, CSV e XLSX incluem os sete campos visíveis. A exportação segue os filtros atuais como escolha técnica registrada em D10; colunas oficiais e resposta a falhas ainda precisam de confirmação.
 
 O UC010 permite acesso ao relatório e à exportação para contas nos grupos `Gestor` e `Tesoureiro`. Operador de Usina recebe HTTP 403; visitante é redirecionado ao login. A apresentação da negativa segue pendente em D11.
+
+## Execução das suítes
+
+Os comandos por UC acima permitem rodar etapas isoladas. Para verificar o projeto inteiro:
+
+```bash
+uv run pytest -q tests
+uv run pytest -q functional_tests
+uv run python manage.py check
+```
+
+As fixtures funcionais iniciam o Django com JSON e banco de autenticação temporários. Os dados do módulo continuam persistidos em arquivos JSON; SQLite é usado somente para contas e sessões.
+
+## Git e GitHub
+
+O repositório configurado é `https://github.com/DaviPatricio06/vvts-bvapp-cenarios-teste.git`. A branch `main` já possui os commits RED/GREEN/REFACTOR produzidos até UC010. Para revisar histórico e remoto:
+
+```bash
+git status
+git log --oneline --decorate --graph
+git remote -v
+```
+
+Em uma cópia nova sem histórico, os comandos iniciais são:
+
+```bash
+git init -b main
+git add .
+git commit -m "chore: iniciar mini projeto BVapp"
+git remote add origin https://github.com/DaviPatricio06/vvts-bvapp-cenarios-teste.git
+git push -u origin main
+```
+
+Para publicar os commits locais já preparados no clone atual:
+
+```bash
+git status
+git push -u origin main
+```
+
+Nos próximos ciclos TDD, cada etapa deve ter seu próprio commit após a execução correspondente:
+
+```bash
+git add tests functional_tests
+git commit -m "test: adicionar testes do UC - RED"
+git add paineis config
+git commit -m "feat: implementar UC - GREEN"
+git add .
+git commit -m "refactor: melhorar implementação do UC"
+```
+
+Não repita commits das etapas que já constam no histórico.
+
+## Entrega ZIP e apresentação
+
+O arquivo `bvapp-cenarios-teste-final.zip` reúne o código-fonte, testes e documentação, sem `.git`, `.venv`, caches ou banco local. O roteiro de demonstração está em `docs/roteiro-apresentacao.md`.
 
 O histórico TDD é descrito em `docs/evidencias-tdd.md`. Ele distingue os commits do trabalho atual do código que já existia antes do ciclo TDD.

@@ -31,4 +31,4 @@ Escopo: features 23838, 23842 e 23865 com 14 CAs. A feature 28874 (Epic 23763) n
 | UC008 | Filtrar relatório de divergências | `functional_tests/test_uc008_filtros_relatorio_divergencias.py` |
 | UC009 | Exportar relatório de divergências | `functional_tests/test_uc009_exportar_relatorio_divergencias.py` |
 | UC010 | Controlar acesso ao relatório por perfil | `functional_tests/test_uc010_acesso_relatorio.py` |
-| UC011 | Exportar dados de geração por usina e período | `functional_tests/test_uc011_exportar_geracao.py` |
+| UC011 | Exportar dados de geração por usina e período (pulado por decisão do usuário) | `functional_tests/test_uc011_exportar_geracao.py` — documentação, sem teste executável |
