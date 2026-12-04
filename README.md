@@ -66,7 +66,7 @@ As features 23838, 23842 e 23865 somam 14 critérios de aceitação. A feature 2
 | UC010 | Controlar acesso ao relatório por perfil | Implementação; testes funcionais passaram |
 | UC011 | Exportar dados de geração por usina e período (requisitos incompletos) | Pulado por decisão do usuário; sem implementação |
 
-## Executar UC001
+## Passo a passo para executar a aplicação
 
 ### Pré-requisitos e instalação
 
@@ -74,7 +74,13 @@ As features 23838, 23842 e 23865 somam 14 critérios de aceitação. A feature 2
 - `uv` instalado;
 - Chromium instalado pelo Playwright para rodar os testes funcionais.
 
-Na raiz do projeto, sincronize as dependências e instale o navegador:
+1. **Entre na pasta do projeto** depois de extrair o ZIP:
+
+```bash
+cd ~/Documentos/vvts-bvapp-cenarios-teste-main
+```
+
+2. **Instale as dependências** e o Chromium usado pelos testes:
 
 ```bash
 uv sync --group dev
@@ -90,34 +96,46 @@ python -m pip install -r requirements.txt
 python -m playwright install chromium
 ```
 
-### Configuração e execução
-
-Antes da primeira execução, aplique as migrações Django da autenticação e inicie o servidor:
+3. **Prepare o banco de autenticação** aplicando as migrações Django:
 
 ```bash
 uv run python manage.py migrate
-uv run python manage.py runserver
 ```
 
-Abra `http://127.0.0.1:8000/medicoes/`. Os dados são lidos de `paineis/data/medicoes.json`; para apontar a aplicação a outro arquivo JSON, defina `BVAPP_DATA_FILE`.
-
-O dashboard exige uma conta associada a um grupo chamado `Gestor`, `Operador de Usina` ou `Técnico de Manutenção`. A autenticação usa as tabelas padrão do Django; os dados do módulo continuam em arquivos JSON. Para criar uma conta local, aplique as migrações de autenticação e use o shell do Django:
+4. **Crie uma conta de demonstração** associada aos grupos Gestor e Tesoureiro, para que possa acessar dashboard e relatório:
 
 ```bash
-uv run python manage.py migrate
 uv run python manage.py shell
 ```
 
-No shell interativo, crie o grupo e associe uma conta existente ou nova:
+No shell interativo do Django, execute:
 
 ```python
 from django.contrib.auth.models import Group, User
-grupo, _ = Group.objects.get_or_create(name="Gestor")
-usuario = User.objects.create_user(username="davi", password="troque-esta-senha")
-usuario.groups.add(grupo)
+grupo_gestor, _ = Group.objects.get_or_create(name="Gestor")
+grupo_tesoureiro, _ = Group.objects.get_or_create(name="Tesoureiro")
+usuario, _ = User.objects.get_or_create(username="davi")
+usuario.set_password("troque-esta-senha")
+usuario.groups.add(grupo_gestor, grupo_tesoureiro)
+usuario.save()
+exit()
 ```
 
-Acesse `http://127.0.0.1:8000/accounts/login/` para entrar. D07 continua aberta para confirmação do tratamento de perfis não listados e de sessões sem autenticação; nesta implementação, perfil não listado recebe 403 e visitante é encaminhado à tela de login.
+5. **Inicie o servidor** na raiz do projeto:
+
+```bash
+uv run python manage.py runserver
+```
+
+Deixe o terminal aberto enquanto usa a aplicação. Para encerrar o servidor, pressione `Ctrl+C`.
+
+6. **Abra no navegador** `http://127.0.0.1:8000/medicoes/`. Para entrar, acesse `http://127.0.0.1:8000/accounts/login/` e use `davi` com a senha definida no passo 4. As páginas principais são:
+
+- Consulta de medições: `http://127.0.0.1:8000/medicoes/`;
+- Dashboard: `http://127.0.0.1:8000/dashboard/`;
+- Relatório de divergências: `http://127.0.0.1:8000/relatorio-divergencias/`.
+
+O dashboard permite os grupos `Gestor`, `Operador de Usina` e `Técnico de Manutenção`. O relatório permite `Gestor` e `Tesoureiro`; a conta de demonstração foi associada aos dois grupos. A autenticação usa as tabelas padrão do Django, enquanto os dados do módulo são lidos dos JSON em `paineis/data/`. Para substituir os dados, defina `BVAPP_DATA_FILE` (medições), `BVAPP_DASHBOARD_DATA_FILE` (dashboard) ou `BVAPP_DIVERGENCIAS_DATA_FILE` (relatório).
 
 ```bash
 uv run pytest -q tests/test_uc001_medicoes.py
