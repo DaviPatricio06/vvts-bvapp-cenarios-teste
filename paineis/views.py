@@ -10,9 +10,8 @@ from paineis.permissoes import acesso_dashboard_requerido
 from paineis.repositorio_divergencias import carregar_relatorio_divergencias
 from paineis.servicos_relatorio import (
     filtrar_relatorio_divergencias,
-    gerar_csv_relatorio,
-    gerar_excel_relatorio,
     opcoes_filtro_relatorio,
+    preparar_exportacao_relatorio,
 )
 
 
@@ -81,26 +80,12 @@ def visualizar_relatorio_divergencias(request):
     registros = filtrar_relatorio_divergencias(todos_registros, **filtros)
 
     if request.method == "POST":
-        formato = request.POST.get("formato", "csv")
-        if formato == "excel":
-            resposta = HttpResponse(
-                gerar_excel_relatorio(registros),
-                content_type=(
-                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                ),
-            )
-            resposta["Content-Disposition"] = (
-                'attachment; filename="relatorio-divergencias.xlsx"'
-            )
-            return resposta
-
-        resposta = HttpResponse(
-            gerar_csv_relatorio(registros),
-            content_type="text/csv; charset=utf-8",
+        conteudo, content_type, nome_arquivo = preparar_exportacao_relatorio(
+            registros,
+            request.POST.get("formato", "csv"),
         )
-        resposta["Content-Disposition"] = (
-            'attachment; filename="relatorio-divergencias.csv"'
-        )
+        resposta = HttpResponse(conteudo, content_type=content_type)
+        resposta["Content-Disposition"] = f'attachment; filename="{nome_arquivo}"'
         return resposta
 
     return render(

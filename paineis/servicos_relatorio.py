@@ -55,3 +55,18 @@ def gerar_excel_relatorio(registros):
         CABECALHOS_EXPORTACAO_RELATORIO,
         nome_folha="Divergências",
     )
+
+
+def preparar_exportacao_relatorio(registros, formato):
+    """Escolhe bytes, MIME type e nome do arquivo para o formato solicitado."""
+    if formato == "excel":
+        return (
+            gerar_excel_relatorio(registros),
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "relatorio-divergencias.xlsx",
+        )
+    return (
+        gerar_csv_relatorio(registros),
+        "text/csv; charset=utf-8",
+        "relatorio-divergencias.csv",
+    )
