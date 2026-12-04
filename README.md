@@ -11,7 +11,7 @@ Projeto individual de organização de cenários de teste do BVapp, elaborado a 
 
 ## Estado atual
 
-O projeto está sendo desenvolvido por caso de uso. **UC001 — Exportar medições**, **UC002 — Tratar falha na exportação**, **UC003 — Visualizar dashboard**, **UC004 — Atualizar dashboard**, **UC005 — Identificar inversor offline** e **UC006 — Controlar acesso por perfil** possuem implementação em Django. Os testes funcionais dos UCs 001 a 003 e 005 passaram no ambiente local do usuário; UC004 e UC006 aguardam validação funcional. UC007 a UC011 permanecem como especificações.
+O projeto está sendo desenvolvido por caso de uso. UC001 a UC006 possuem implementação em Django e seus testes funcionais passaram no ambiente local do usuário. **UC007 — Consultar relatório de divergências** também está implementado; seu teste funcional aguarda validação local. UC008 a UC011 permanecem como especificações.
 
 Os fluxos definidos do UC001 são FP (CSV), A1 (Excel) e A2 (alteração de filtros). O resultado de A3 (consulta sem dados) segue indefinido nos requisitos: nesta versão, a interface informa que não há medições e os arquivos contêm somente o cabeçalho. Essa observação não substitui uma decisão dos stakeholders.
 
@@ -23,9 +23,11 @@ bvapp-cenarios-teste-main/
 ├── paineis/
 │   ├── data/medicoes.json             # dados locais de demonstração
 │   ├── data/dashboard.json            # dados locais do dashboard
+│   ├── data/relatorio_divergencias.json # exemplos sintéticos do relatório
 │   ├── armazenamento_json.py          # leitura JSON compartilhada
 │   ├── repositorio.py                 # leitura de medições em JSON
 │   ├── repositorio_dashboard.py       # leitura de dados do dashboard
+│   ├── repositorio_divergencias.py    # leitura das linhas do relatório
 │   ├── servicos.py                    # filtros e exportadores CSV/XLSX
 │   ├── views.py                       # consulta e download dos arquivos
 │   └── templates/                     # interface da consulta
@@ -41,7 +43,7 @@ bvapp-cenarios-teste-main/
     └── duvidas_stakeholders.md        # lacunas sem regras inventadas
 ```
 
-Os arquivos `test_ucNNN_*.py` preservam os cenários recebidos. UC001 a UC006 possuem verificações executáveis; os cenários UC007 a UC011 ainda são documentação e não devem ser considerados automação concluída.
+Os arquivos `test_ucNNN_*.py` preservam os cenários recebidos. UC001 a UC007 possuem verificações executáveis; os cenários UC008 a UC011 ainda são documentação e não devem ser considerados automação concluída.
 
 As quatro features somam 14 critérios de aceitação. A feature 28874 não possui CAs no backlog; o cenário registra essa lacuna sem criar requisitos.
 
@@ -49,13 +51,13 @@ As quatro features somam 14 critérios de aceitação. A feature 28874 não poss
 
 | UC | Título | Situação |
 |---|---|---|
-| UC001 | Exportar medições da consulta corrente | Implementação inicial; aprovação funcional pendente |
-| UC002 | Tratar falha na exportação de medições | Implementação; aprovação funcional pendente |
+| UC001 | Exportar medições da consulta corrente | Implementação; testes funcionais passaram |
+| UC002 | Tratar falha na exportação de medições | Implementação; testes funcionais passaram |
 | UC003 | Visualizar dashboard e tempo de carregamento | Implementação; testes locais passaram |
-| UC004 | Atualizar dashboard automaticamente | Implementação; teste funcional pendente |
-| UC005 | Identificar inversor offline no dashboard | Implementação; testes unitários e funcionais passaram |
-| UC006 | Controlar acesso ao dashboard por perfil | Implementação; testes funcionais pendentes |
-| UC007 | Consultar relatório de divergências por usina e período | Especificação |
+| UC004 | Atualizar dashboard automaticamente | Implementação; teste funcional passou |
+| UC005 | Identificar inversor offline no dashboard | Implementação; testes funcionais passaram |
+| UC006 | Controlar acesso ao dashboard por perfil | Implementação; três testes funcionais passaram |
+| UC007 | Consultar relatório de divergências por usina e período | Implementação; teste funcional pendente |
 | UC008 | Filtrar relatório de divergências | Especificação |
 | UC009 | Exportar relatório de divergências | Especificação |
 | UC010 | Controlar acesso ao relatório por perfil | Especificação |
@@ -101,7 +103,11 @@ uv run pytest -q tests/test_uc005_dashboard.py
 uv run pytest -q functional_tests/test_uc005_inversor_offline_dashboard.py
 uv run pytest -q tests/test_uc006_acesso_dashboard.py
 uv run pytest -q functional_tests/test_uc006_acesso_dashboard.py
+uv run pytest -q tests/test_uc007_relatorio_divergencias.py
+uv run pytest -q functional_tests/test_uc007_relatorio_divergencias.py
 uv run python manage.py check
 ```
+
+O UC007 exibe os valores fornecidos em `paineis/data/relatorio_divergencias.json`. Os exemplos são sintéticos e já incluem os campos preparados; a aplicação não calcula divergências nem aplica tolerância. Nos testes, `BVAPP_DIVERGENCIAS_DATA_FILE` aponta a leitura para um JSON temporário.
 
 O histórico TDD é descrito em `docs/evidencias-tdd.md`. Ele distingue os commits do trabalho atual do código que já existia antes do ciclo TDD.

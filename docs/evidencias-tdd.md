@@ -38,7 +38,7 @@ Na validação local do usuário, `uv run pytest -q tests` passou com **8 testes
 2. **GREEN — `86f809c`** (`feat: atualizar dashboard automaticamente a cada 15 minutos - GREEN`): criada a API JSON sem cache, o polling de 15 minutos no navegador e a fixture que permite alterar o JSON durante o teste.
 3. **REFACTOR — `c8b66c2`** (`refactor: separar atualizacao das secoes do dashboard`): a atualização dos valores, status dos inversores e indicadores foi separada em funções JavaScript menores.
 
-Após GREEN e REFACTOR, `uv run pytest -q tests` passou com **9 testes**, o Django check passou e uma chamada local à API confirmou status 200, `Cache-Control: no-store` e leitura do novo JSON. O teste funcional Playwright aguarda execução local. A1 e A2 permanecem sem expectativas automatizadas enquanto D05 não define o comportamento quando os dados não mudam ou a atualização falha.
+Após GREEN e REFACTOR, `uv run pytest -q tests` passou com **9 testes** e o Django check passou. Na validação local do usuário, UC004 passou junto aos UCs 003, 005 e 006 no conjunto Playwright: **7 passed em 9,95 s**. A1 e A2 permanecem sem expectativas automatizadas enquanto D05 não define o comportamento quando os dados não mudam ou a atualização falha.
 
 ## Destaque de inversor offline — UC005
 
@@ -47,7 +47,7 @@ Após GREEN e REFACTOR, `uv run pytest -q tests` passou com **9 testes**, o Djan
 3. **GREEN — `3c1e3e6`** (`feat: destacar inversores offline no dashboard - GREEN`): status explicitamente igual a `Offline` recebe classe visual de destaque e mantém o texto associado ao código do inversor; o mesmo estilo é atualizado durante o polling do UC004.
 4. **REFACTOR — `a50d8c3`** (`refactor: centralizar estilo do status do inversor`): a atualização visual do status foi isolada em função JavaScript compartilhada.
 
-Após GREEN e REFACTOR, `uv run pytest -q tests` passou com **11 testes**, o Django check passou e o test client confirmou o destaque no HTML. O Playwright de UC005 aguarda execução local. A detecção depende do status explícito no JSON; não foi criada regra baseada em tempo sem comunicação. A cor e o estilo são uma escolha de implementação a confirmar em D06.
+Após GREEN e REFACTOR, `uv run pytest -q tests` passou com **11 testes**, o Django check passou e o test client confirmou o destaque no HTML. Na validação local do usuário, o UC005 passou no conjunto Playwright dos UCs 003 a 006: **7 passed em 9,95 s**. A detecção depende do status explícito no JSON; não foi criada regra baseada em tempo sem comunicação. A cor e o estilo são uma escolha de implementação a confirmar em D06.
 
 ## Controle de acesso ao dashboard — UC006
 
@@ -55,4 +55,12 @@ Após GREEN e REFACTOR, `uv run pytest -q tests` passou com **11 testes**, o Dja
 2. **GREEN — `c3aa75a`** (`feat: controlar acesso ao dashboard por perfil UC006 - GREEN`): habilitados autenticação por sessão, tela de login e verificação dos grupos autorizados na página e na API JSON. Os testes funcionais anteriores do dashboard passaram a autenticar antes de abrir a página.
 3. **REFACTOR — `2ce880c`** (`refactor: separar autorizacao do dashboard`): a lista de perfis e a verificação de acesso foram extraídas para `paineis/permissoes.py`.
 
-Após GREEN e REFACTOR, `uv run pytest -q tests` passou com **14 testes** e `uv run python manage.py check` não apontou problemas. O Playwright de UC006 aguarda validação local. A política atual para perfil não listado (403) e usuário anônimo (redirecionamento para login) é uma decisão técnica provisória; D07 permanece para confirmação.
+Após GREEN e REFACTOR, `uv run pytest -q tests` passou com **14 testes** e `uv run python manage.py check` não apontou problemas. Na validação local do usuário, os testes funcionais de UC003 a UC006 passaram juntos com **7 passed em 9,95 s**. A política atual para perfil não listado (403) e usuário anônimo (redirecionamento para login) é uma decisão técnica provisória; D07 permanece para confirmação.
+
+## Consulta do relatório de divergências — UC007
+
+1. **RED — `0f1d099`** (`test: adicionar testes do UC007 - RED`): o teste unitário falhou na coleta porque `paineis.repositorio_divergencias` ainda não existia; foi incluído o cenário Playwright executável para verificar os sete campos do CA02.
+2. **GREEN — `c9aa78c`** (`feat: implementar consulta de divergencias UC007 - GREEN`): criada leitura de linhas JSON, rota `/relatorio-divergencias/`, tabela com os sete campos e dados sintéticos de demonstração. O código mostra os valores recebidos sem recalcular percentual, classificar ou filtrar por tolerância.
+3. **REFACTOR — `257c34d`** (`refactor: reutilizar massa de teste do UC007`): a massa JSON unitária foi extraída para uma constante e helper compartilhados pelos testes de repositório e view.
+
+Após GREEN e REFACTOR, o teste unitário do UC007 passou com **2 passed**, a suíte unitária completa com **16 passed**, o Django check passou e o teste funcional Playwright foi coletado. A execução funcional aguarda validação local. Os valores do JSON são demonstração sintética; D08 mantém indefinidos a tolerância, a fórmula percentual e quais registros devem compor a listagem.
