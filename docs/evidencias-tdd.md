@@ -23,3 +23,11 @@ Os dois REDs registram a criação das abstrações cobertas pelos testes, não 
 3. **REFACTOR — `8ffe9e1`** (`refactor: organizar tratamento de falha do UC002`): a montagem da resposta de download foi extraída para `_resposta_exportacao`; a mensagem foi mantida genérica para não definir política de retentativa enquanto D02 segue em aberto.
 
 Após GREEN e REFACTOR, `uv run pytest -q tests` passou com **7 testes** e `uv run python manage.py check` não apontou problemas. Na validação local do usuário, os testes funcionais de UC001 e UC002 passaram juntos: **5 passed em 4,16 s**.
+
+## Visualização do dashboard — UC003
+
+1. **RED — `7c61575`** (`test: cobrir visualizacao do dashboard UC003 - RED`): o teste unitário falhou na coleta porque `paineis.repositorio_dashboard` ainda não existia; o teste funcional também indicou que a fixture `app_server_dashboard` não havia sido criada.
+2. **GREEN — `e158c73`** (`feat: implementar dashboard UC003 - GREEN`): criados a leitura JSON, a rota `/dashboard/`, a interface e a fixture temporária com Solar Alfa, dois inversores e um indicador configurável. `uv run pytest -q tests` passou com **8 testes** e o Django check passou.
+3. **REFACTOR — `6e0d111`** (`refactor: compartilhar leitura JSON entre repositorios`): a leitura comum de arquivos JSON foi extraída para `paineis/armazenamento_json.py`. Após a refatoração, os oito testes unitários e o Django check passaram; o Django test client confirmou HTTP 200 e dados renderizados.
+
+O teste funcional Playwright de UC003 aguarda execução local. Ele mede o clique no link do dashboard até a navegação completa, em ambiente local, e verifica o limite de 2 segundos nesse contexto. D04 mantém em aberto as condições oficiais de carga e ambiente. D03 mantém em aberto quais indicadores e qual semântica de “geração atual” devem ser usados; os nomes e valores da massa atual são dados sintéticos de demonstração, sem cálculo de negócio.

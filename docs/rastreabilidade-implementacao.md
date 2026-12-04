@@ -9,6 +9,9 @@
 | UC001, A2 | Alterar usina/inversor atualiza tabela e novo CSV | `paineis/servicos.py`, `paineis/views.py` | `test_uc001_a2_exportar_consulta_apos_alterar_filtros`; `test_filtrar_medicoes_reflete_a_consulta_alterada` | Implementado; teste funcional passou na validação local |
 | UC001, A3 | Consulta sem resultados | `paineis/templates/paineis/medicoes.html`, `paineis/views.py` | Observação manual via Django test client | Comportamento observado, não definido como critério: página informa ausência; CSV/XLSX baixam somente o cabeçalho. Aguardando decisão dos stakeholders |
 | Feature 23838, CA04 (25105), UC002 FP/A1 | Em falha ao gerar CSV ou XLSX, mostra erro e não inicia download | `paineis/views.py`, `paineis/templates/paineis/medicoes.html` | `test_falha_no_exportador_mostra_erro_sem_anexar_arquivo`; `test_uc002_fp_e_a1_falha_na_exportacao_nao_entrega_arquivo` | Implementado; 2 testes unitários e 2 testes funcionais passaram na validação local |
+| Feature 23842, CA01 (25110), UC003 FP | Exibe geração atual, status de cada inversor e indicadores carregados do JSON | `paineis/repositorio_dashboard.py`, `paineis/views.py`, `paineis/templates/paineis/dashboard.html` | `test_carregar_dashboard_le_dados_da_usina_e_inversores`; `test_uc003_fp_exibe_dashboard_e_carrega_em_ate_dois_segundos` | Implementado com dados configuráveis; teste unitário passou. Teste funcional pendente de execução local |
+| Feature 23842, CA03 (25112), UC003 RN1 | Mede o tempo da navegação completa local e verifica limite de 2 segundos | `functional_tests/test_uc003_visualizar_dashboard.py` | `test_uc003_fp_exibe_dashboard_e_carrega_em_ate_dois_segundos` | Automatizado no ambiente de teste local; ambiente/carga oficiais continuam em aberto em D04 |
+| UC003, A1 | Fonte sem algum indicador | `paineis/repositorio_dashboard.py`, `paineis/templates/paineis/dashboard.html` | Não automatizado porque o resultado esperado está indefinido em D03 | Sem regra presumida; confirmar exibição de dados ausentes com stakeholders |
 
 ## Fonte dos dados
 
@@ -19,6 +22,8 @@ As medições são carregadas por `paineis/repositorio.py` a partir de `paineis/
 - **D01:** os cenários não esclarecem se, havendo paginação, o arquivo deve conter todas as medições filtradas ou somente a página atual. A tela atual não pagina os resultados e exporta todos os registros que exibe.
 - **A3:** não há resultado esperado definido para uma consulta vazia. O comportamento acima foi registrado sem tratá-lo como regra aprovada.
 - **D02 (UC002):** a mensagem implementada é “Não foi possível exportar as medições.”; sua redação exata, as situações que contam como falha e a existência de retentativa seguem para confirmação. O teste injeta a falha por `BVAPP_TEST_EXPORT_FAILURE_FORMAT`, uma variável usada apenas para simulação.
+- **D03 (UC003):** o JSON fornece `geracao_atual`, status de inversores e uma lista genérica de indicadores. A massa usa valores sintéticos (`Indicador A`, `93.2%`) para demonstrar a renderização; não calcula métricas nem define o significado de geração atual.
+- **D04 (UC003):** o teste mede o clique no link até a navegação completa no navegador local e aplica o limite de 2 segundos. Carga, ambiente oficial e número de usuários não estão especificados.
 
 ## Comandos de verificação
 
@@ -27,7 +32,9 @@ uv run pytest -q tests/test_uc001_medicoes.py
 uv run pytest -q functional_tests/test_uc001_exportar_medicoes.py
 uv run pytest -q tests/test_uc002_exportacao.py
 uv run pytest -q functional_tests/test_uc002_falha_exportacao_medicoes.py
+uv run pytest -q tests/test_uc003_dashboard.py
+uv run pytest -q functional_tests/test_uc003_visualizar_dashboard.py
 uv run python manage.py check
 ```
 
-Na validação local dos UCs 001 e 002, passaram sete testes unitários, cinco testes funcionais Playwright e o Django check não apontou problemas.
+Na validação local dos UCs 001 e 002, passaram sete testes unitários, cinco testes funcionais Playwright e o Django check. Para UC003, o teste unitário, Django check e GET via test client passaram; o Playwright ainda aguarda execução local.

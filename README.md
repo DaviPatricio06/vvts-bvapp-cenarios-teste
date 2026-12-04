@@ -11,7 +11,7 @@ Projeto individual de organização de cenários de teste do BVapp, elaborado a 
 
 ## Estado atual
 
-O projeto está sendo desenvolvido por caso de uso. **UC001 — Exportar medições** e **UC002 — Tratar falha na exportação** possuem implementação em Django, testes unitários e testes funcionais Playwright. UC003 a UC011 permanecem como especificações e ainda não estão implementados.
+O projeto está sendo desenvolvido por caso de uso. **UC001 — Exportar medições**, **UC002 — Tratar falha na exportação** e **UC003 — Visualizar dashboard** possuem implementação em Django e testes unitários. UC001 e UC002 também passaram pelos testes funcionais Playwright no ambiente local do usuário. UC004 a UC011 permanecem como especificações.
 
 Os fluxos definidos do UC001 são FP (CSV), A1 (Excel) e A2 (alteração de filtros). O resultado de A3 (consulta sem dados) segue indefinido nos requisitos: nesta versão, a interface informa que não há medições e os arquivos contêm somente o cabeçalho. Essa observação não substitui uma decisão dos stakeholders.
 
@@ -22,11 +22,14 @@ bvapp-cenarios-teste-main/
 ├── config/                           # configuração e rotas Django
 ├── paineis/
 │   ├── data/medicoes.json             # dados locais de demonstração
+│   ├── data/dashboard.json            # dados locais do dashboard
+│   ├── armazenamento_json.py          # leitura JSON compartilhada
 │   ├── repositorio.py                 # leitura de medições em JSON
+│   ├── repositorio_dashboard.py       # leitura de dados do dashboard
 │   ├── servicos.py                    # filtros e exportadores CSV/XLSX
 │   ├── views.py                       # consulta e download dos arquivos
 │   └── templates/                     # interface da consulta
-├── tests/                             # testes unitários do UC001
+├── tests/                             # testes unitários dos UCs implementados
 ├── functional_tests/
 │   ├── conftest.py                    # servidor e dados JSON isolados
 │   ├── helpers.py                     # ações compartilhadas do navegador
@@ -38,7 +41,7 @@ bvapp-cenarios-teste-main/
     └── duvidas_stakeholders.md        # lacunas sem regras inventadas
 ```
 
-Os arquivos `test_ucNNN_*.py` preservam os cenários recebidos. UC001 e UC002 possuem verificações executáveis; os cenários UC003 a UC011 ainda são documentação e não devem ser considerados automação concluída.
+Os arquivos `test_ucNNN_*.py` preservam os cenários recebidos. UC001 a UC003 possuem verificações executáveis; os cenários UC004 a UC011 ainda são documentação e não devem ser considerados automação concluída.
 
 As quatro features somam 14 critérios de aceitação. A feature 28874 não possui CAs no backlog; o cenário registra essa lacuna sem criar requisitos.
 
@@ -48,7 +51,7 @@ As quatro features somam 14 critérios de aceitação. A feature 28874 não poss
 |---|---|---|
 | UC001 | Exportar medições da consulta corrente | Implementação inicial; aprovação funcional pendente |
 | UC002 | Tratar falha na exportação de medições | Implementação; aprovação funcional pendente |
-| UC003 | Visualizar dashboard e tempo de carregamento | Especificação |
+| UC003 | Visualizar dashboard e tempo de carregamento | Implementação; aprovação funcional pendente |
 | UC004 | Atualizar dashboard automaticamente | Especificação |
 | UC005 | Identificar inversor offline no dashboard | Especificação |
 | UC006 | Controlar acesso ao dashboard por perfil | Especificação |
@@ -72,6 +75,8 @@ uv run pytest -q tests/test_uc001_medicoes.py
 uv run pytest -q functional_tests/test_uc001_exportar_medicoes.py
 uv run pytest -q tests/test_uc002_exportacao.py
 uv run pytest -q functional_tests/test_uc002_falha_exportacao_medicoes.py
+uv run pytest -q tests/test_uc003_dashboard.py
+uv run pytest -q functional_tests/test_uc003_visualizar_dashboard.py
 uv run python manage.py check
 ```
 
