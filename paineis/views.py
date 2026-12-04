@@ -4,6 +4,7 @@ from django.http import HttpResponse
 from django.shortcuts import render
 
 from paineis.repositorio import carregar_medicoes
+from paineis.repositorio_dashboard import carregar_dashboard
 from paineis.servicos import filtrar_medicoes, gerar_csv, gerar_excel
 
 
@@ -60,3 +61,12 @@ def consulta_medicoes(request):
             contexto["erro_exportacao"] = "Não foi possível exportar as medições."
 
     return render(request, "paineis/medicoes.html", contexto)
+
+
+def visualizar_dashboard(request):
+    dados_dashboard = carregar_dashboard()
+    return render(
+        request,
+        "paineis/dashboard.html",
+        {"dashboard": dados_dashboard},
+    )

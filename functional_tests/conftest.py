@@ -30,8 +30,31 @@ def app_server_com_falha_exportacao(tmp_path, request):
         yield url, formato
 
 
+@pytest.fixture
+def app_server_dashboard(tmp_path):
+    """Inicia o app com uma massa JSON conhecida para o UC003."""
+    dados_dashboard = {
+        "usina": "Solar Alfa",
+        "geracao_atual": {"valor": "184.5", "unidade": "kWh"},
+        "inversores": [
+            {"codigo": "INV-01", "status": "Online"},
+            {"codigo": "INV-02", "status": "Online"},
+        ],
+        "indicadores_desempenho": [
+            {"nome": "Indicador A", "valor": "93.2", "unidade": "%"}
+        ],
+    }
+    arquivo_dashboard = tmp_path / "dashboard.json"
+    arquivo_dashboard.write_text(json.dumps(dados_dashboard), encoding="utf-8")
+    with _iniciar_app_server(
+        tmp_path,
+        variaveis_ambiente={"BVAPP_DASHBOARD_DATA_FILE": str(arquivo_dashboard)},
+    ) as url:
+        yield url
+
+
 @contextmanager
-def _iniciar_app_server(tmp_path, formato_falha=None):
+def _iniciar_app_server(tmp_path, formato_falha=None, variaveis_ambiente=None):
     medicoes = [
         {
             "timestamp": "2026-03-05T10:00:00-03:00",
@@ -67,6 +90,8 @@ def _iniciar_app_server(tmp_path, formato_falha=None):
     ambiente.pop("BVAPP_TEST_EXPORT_FAILURE_FORMAT", None)
     if formato_falha:
         ambiente["BVAPP_TEST_EXPORT_FAILURE_FORMAT"] = formato_falha
+    if variaveis_ambiente:
+        ambiente.update(variaveis_ambiente)
 
     processo = subprocess.Popen(
         [

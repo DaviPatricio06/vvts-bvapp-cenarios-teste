@@ -1,0 +1,24 @@
+{
+  "usina": "Solar Alfa",
+  "geracao_atual": {
+    "valor": "184.5",
+    "unidade": "kWh"
+  },
+  "inversores": [
+    {
+      "codigo": "INV-01",
+      "status": "Online"
+    },
+    {
+      "codigo": "INV-02",
+      "status": "Online"
+    }
+  ],
+  "indicadores_desempenho": [
+    {
+      "nome": "Indicador A",
+      "valor": "93.2",
+      "unidade": "%"
+    }
+  ]
+}

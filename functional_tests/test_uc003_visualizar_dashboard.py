@@ -70,11 +70,12 @@ def test_uc003_fp_exibe_dashboard_e_carrega_em_ate_dois_segundos(
         try:
             page = browser.new_page()
             page.set_default_timeout(3000)
+            page.goto(f"{app_server_dashboard}/medicoes/")
             inicio = perf_counter()
-            resposta = page.goto(f"{app_server_dashboard}/dashboard/")
+            page.get_by_role("link", name="Dashboard").click()
             duracao = perf_counter() - inicio
 
-            assert resposta is not None and resposta.status == 200
+            assert page.url.endswith("/dashboard/")
             assert duracao <= 2.0
             assert page.get_by_role("heading", name="Dashboard da usina Solar Alfa").is_visible()
             assert page.get_by_test_id("geracao-atual").inner_text() == "184.5 kWh"

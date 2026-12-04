@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard — {{ dashboard.usina }}</title>
+  <style>
+    body { margin: 0; background: #f3f6f4; color: #18332a; font: 16px/1.5 system-ui, sans-serif; }
+    main { max-width: 960px; margin: 0 auto; padding: 2rem 1rem; }
+    .painel { background: white; border: 1px solid #dbe5df; border-radius: 12px; margin: 1rem 0; padding: 1.25rem; }
+    .valor-principal { color: #176b48; font-size: 2rem; font-weight: 700; margin: 0; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border-bottom: 1px solid #e5ece8; padding: .65rem; text-align: left; }
+    @media (min-width: 700px) { .cartoes { display: grid; gap: 1rem; grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <p><a href="/dashboard/">Dashboard</a></p>
+      <h1>Dashboard da usina {{ dashboard.usina }}</h1>
+    </header>
+
+    <div class="cartoes">
+      <section class="painel" aria-labelledby="titulo-geracao">
+        <h2 id="titulo-geracao">Geração atual</h2>
+        <p class="valor-principal" data-testid="geracao-atual">
+          {{ dashboard.geracao_atual.valor }} {{ dashboard.geracao_atual.unidade }}
+        </p>
+      </section>
+
+      <section class="painel" aria-labelledby="titulo-indicadores">
+        <h2 id="titulo-indicadores">Indicadores de desempenho</h2>
+        <ul>
+          {% for indicador in dashboard.indicadores_desempenho %}
+            <li>
+              <strong>{{ indicador.nome }}</strong>:
+              <span>{{ indicador.valor }}{% if indicador.unidade %} {{ indicador.unidade }}{% endif %}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      </section>
+    </div>
+
+    <section class="painel" aria-labelledby="titulo-inversores">
+      <h2 id="titulo-inversores">Status dos inversores</h2>
+      <table>
+        <thead><tr><th>Inversor</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for inversor in dashboard.inversores %}
+            <tr><td>{{ inversor.codigo }}</td><td>{{ inversor.status }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+  </main>
+</body>
+</html>
