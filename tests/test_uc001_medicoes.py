@@ -1,6 +1,7 @@
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
+from paineis.repositorio import carregar_medicoes
 from paineis.servicos import filtrar_medicoes, gerar_csv, gerar_excel
 
 
@@ -24,6 +25,14 @@ MEDICOES = [
         "valor": "98.00",
     },
 ]
+
+
+def test_carregar_medicoes_usa_o_arquivo_json_configurado(tmp_path, monkeypatch):
+    arquivo = tmp_path / "medicoes.json"
+    arquivo.write_text('[{"timestamp": "2026-03-01T00:00:00Z"}]', encoding="utf-8")
+    monkeypatch.setenv("BVAPP_DATA_FILE", str(arquivo))
+
+    assert carregar_medicoes() == [{"timestamp": "2026-03-01T00:00:00Z"}]
 
 
 def test_filtrar_medicoes_aplica_periodo_usina_e_inversor():
