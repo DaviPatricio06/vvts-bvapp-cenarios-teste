@@ -1,0 +1,20 @@
+[
+  {
+    "timestamp": "2026-03-05T10:00:00-03:00",
+    "inversor": "INV-01",
+    "usina": "Solar Alfa",
+    "valor": "125.50"
+  },
+  {
+    "timestamp": "2026-03-20T11:30:00-03:00",
+    "inversor": "INV-01",
+    "usina": "Solar Alfa",
+    "valor": "130.25"
+  },
+  {
+    "timestamp": "2026-03-12T09:15:00-03:00",
+    "inversor": "INV-03",
+    "usina": "Solar Beta",
+    "valor": "98.00"
+  }
+]

@@ -1,9 +1,7 @@
-import json
-import os
-from pathlib import Path
-
 from django.http import HttpResponse
 from django.shortcuts import render
+
+from paineis.repositorio import carregar_medicoes
 from paineis.servicos import filtrar_medicoes, gerar_csv, gerar_excel
 
 
@@ -13,13 +11,10 @@ def pagina_inclusao_painel(request):
 
 def consulta_medicoes(request):
     """Exibe medições filtradas e exporta a consulta corrente em CSV."""
-    caminho_dados = os.environ.get("BVAPP_DATA_FILE")
-    medicoes = []
-    if caminho_dados:
-        try:
-            medicoes = json.loads(Path(caminho_dados).read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
-            medicoes = []
+    try:
+        medicoes = carregar_medicoes()
+    except (OSError, ValueError):
+        medicoes = []
 
     parametros = request.POST if request.method == "POST" else request.GET
     filtros = {
