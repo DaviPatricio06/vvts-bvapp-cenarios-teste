@@ -63,3 +63,28 @@ Autor: Davi Patricio de Lima
 # [DÚVIDAS PARA OS STAKEHOLDERS]
 # ---------------------------------------------------------------
 # [D11] Como o acesso negado é apresentado: opção ausente, mensagem, redirecionamento ou resposta de bloqueio? Como tratar usuário não autenticado?
+
+
+def test_uc010_fp_a1_a2_controla_acesso_conforme_perfil(app_server_relatorio_perfil):
+    """Gestor e Tesoureiro entram; Operador recebe resposta de bloqueio."""
+    from playwright.sync_api import sync_playwright
+
+    from functional_tests.helpers import autenticar_perfil_relatorio
+
+    base_url, username, perfil = app_server_relatorio_perfil
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = browser.new_page()
+            autenticar_perfil_relatorio(page, base_url, username)
+            resposta = page.goto(f"{base_url}/relatorio-divergencias/")
+
+            if perfil in {"Gestor", "Tesoureiro"}:
+                assert resposta.status == 200
+                assert page.get_by_role(
+                    "heading", name="Relatório de divergências"
+                ).is_visible()
+            else:
+                assert resposta.status == 403
+        finally:
+            browser.close()

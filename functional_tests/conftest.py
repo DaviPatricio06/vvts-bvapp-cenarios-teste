@@ -132,8 +132,41 @@ def app_server_relatorio_divergencias(tmp_path):
     with _iniciar_app_server(
         tmp_path,
         variaveis_ambiente={"BVAPP_DIVERGENCIAS_DATA_FILE": str(arquivo)},
+        perfil=("Gestor", "gestor"),
     ) as url:
         yield url
+
+
+@pytest.fixture(
+    params=(
+        ("Gestor", "gestor"),
+        ("Tesoureiro", "tesoureiro"),
+        ("Operador de Usina", "operador"),
+    ),
+    ids=("gestor", "tesoureiro", "operador"),
+)
+def app_server_relatorio_perfil(request, tmp_path):
+    """Servidor com conta em cada perfil coberto pelo UC010."""
+    dados = [
+        {
+            "mes_ano": "03/2026",
+            "usina": "Solar Alfa",
+            "energia_medida": "1.000 kWh",
+            "energia_faturada": "950 kWh",
+            "diferenca_absoluta": "50 kWh",
+            "diferenca_percentual": "5,26%",
+            "status": "Fora da tolerância",
+        }
+    ]
+    arquivo = tmp_path / "relatorio_divergencias.json"
+    arquivo.write_text(json.dumps(dados), encoding="utf-8")
+    perfil, username = request.param
+    with _iniciar_app_server(
+        tmp_path,
+        variaveis_ambiente={"BVAPP_DIVERGENCIAS_DATA_FILE": str(arquivo)},
+        perfil=(perfil, username),
+    ) as url:
+        yield url, username, perfil
 
 
 @contextmanager
