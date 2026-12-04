@@ -73,16 +73,19 @@
         .find((item) => item.dataset[atributo] === valor);
     }
 
+    function aplicarStatusVisual(elemento, valor) {
+      const estaOffline = String(valor).trim().toLowerCase() === "offline";
+      elemento.textContent = valor;
+      elemento.dataset.status = estaOffline ? "offline" : "normal";
+      elemento.classList.toggle("status--offline", estaOffline);
+      elemento.classList.toggle("status--normal", !estaOffline);
+    }
+
     function atualizarInversores(inversores) {
       for (const inversor of inversores || []) {
         const linha = localizarLinha("[data-inversor]", "inversor", inversor.codigo);
         if (linha) {
-          const status = linha.querySelector("[data-status]");
-          const estaOffline = String(inversor.status).trim().toLowerCase() === "offline";
-          status.textContent = inversor.status;
-          status.dataset.status = estaOffline ? "offline" : "normal";
-          status.classList.toggle("status--offline", estaOffline);
-          status.classList.toggle("status--normal", !estaOffline);
+          aplicarStatusVisual(linha.querySelector("[data-status]"), inversor.status);
         }
       }
     }
