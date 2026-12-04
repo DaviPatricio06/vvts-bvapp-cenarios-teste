@@ -70,8 +70,8 @@ def test_uc005_fp_destaca_visualmente_o_inversor_offline(
             page = browser.new_page()
             page.goto(f"{app_server_dashboard_inversor_offline}/dashboard/")
 
-            online = page.get_by_test_id("status-inversor-01")
-            offline = page.get_by_test_id("status-inversor-02")
+            online = page.get_by_test_id("status-inversor-INV-01")
+            offline = page.get_by_test_id("status-inversor-INV-02")
             linha_offline = page.locator('[data-inversor="INV-02"]')
 
             assert online.inner_text() == "Online"
