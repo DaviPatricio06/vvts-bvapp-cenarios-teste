@@ -84,3 +84,23 @@ def test_uc005_fp_destaca_visualmente_o_inversor_offline(
             )
         finally:
             browser.close()
+
+
+def test_uc005_a1_inversores_online_nao_recebem_destaque_offline(
+    app_server_dashboard,
+):
+    """Confere o fluxo A1: ambos os inversores permanecem online."""
+    from playwright.sync_api import sync_playwright
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = browser.new_page()
+            page.goto(f"{app_server_dashboard}/dashboard/")
+
+            for codigo in ("INV-01", "INV-02"):
+                status = page.get_by_test_id(f"status-inversor-{codigo}")
+                assert status.inner_text() == "Online"
+                assert "status--offline" not in status.get_attribute("class")
+        finally:
+            browser.close()
