@@ -18,6 +18,8 @@
 | Feature 23842, CA04 (25113), UC005 FP | Destaca visualmente o status offline e identifica o inversor correspondente | `paineis/templates/paineis/dashboard.html`, `functional_tests/conftest.py` | `test_dashboard_destaca_status_offline_no_inversor_correto`; `test_uc005_fp_destaca_visualmente_o_inversor_offline` | Implementado para o status `Offline` no JSON; teste unitário passou. Teste funcional Playwright pendente |
 | UC005, A1 | Inversores online não recebem destaque offline | Template do dashboard | `test_dashboard_nao_marca_inversores_online_como_offline`; `test_uc005_a1_inversores_online_nao_recebem_destaque_offline` | Implementado; teste unitário passou. Teste funcional Playwright pendente |
 | UC005, A2 | Estado indefinido ou sem resposta | Não definido | Não automatizado | Regra de detecção segue em aberto em D06 |
+| Feature 23842, CA05 (25114), UC006 FP/A1/A2 | Usuários nos três perfis listados entram e veem o dashboard e seus dados | `config/settings.py`, `config/urls.py`, `paineis/permissoes.py`, `paineis/templates/registration/login.html` | `test_perfis_previstos_podem_acessar_dashboard`; `test_uc006_fp_a1_a2_perfis_autorizados_acessam_dashboard` | Implementado; três testes unitários passaram. Playwright pendente de validação local |
+| UC006, A3/A4 | Perfil não listado e usuário sem autenticação | `paineis/permissoes.py`, `config/settings.py` | Não automatizado como critério porque D07 está sem definição | Comportamento técnico provisório: HTTP 403 para perfil não listado e redirecionamento ao login para anônimo; confirmar com stakeholders |
 
 ## Fonte dos dados
 
@@ -32,6 +34,7 @@ As medições são carregadas por `paineis/repositorio.py` a partir de `paineis/
 - **D04 (UC003):** o teste mede o clique no link até a navegação completa no navegador local e aplica o limite de 2 segundos. Carga, ambiente oficial e número de usuários não estão especificados.
 - **D05 (UC004):** a atualização ocorre a cada 15 minutos. Hoje, uma resposta HTTP não bem-sucedida não altera os valores já renderizados e não mostra mensagem; falhas de rede não têm tratamento visual. Esse comportamento observado não substitui a decisão sobre tolerância e comunicação ao usuário.
 - **D06 (UC005):** a implementação destaca o status explícito `Offline` (sem diferenciar maiúsculas/minúsculas) com etiqueta vermelha e texto. Não calcula offline por tempo sem comunicação. A regra de detecção e a aparência final precisam de confirmação dos stakeholders.
+- **D07 (UC006):** os três grupos do CA05 podem acessar a página e a API de dados. A implementação atual retorna 403 para usuário autenticado sem um desses grupos e redireciona visitantes ao login; essas respostas são decisões provisórias até confirmação.
 
 ## Comandos de verificação
 
@@ -46,7 +49,9 @@ uv run pytest -q tests/test_uc004_dashboard.py
 uv run pytest -q functional_tests/test_uc004_atualizacao_dashboard.py
 uv run pytest -q tests/test_uc005_dashboard.py
 uv run pytest -q functional_tests/test_uc005_inversor_offline_dashboard.py
+uv run pytest -q tests/test_uc006_acesso_dashboard.py
+uv run pytest -q functional_tests/test_uc006_acesso_dashboard.py
 uv run python manage.py check
 ```
 
-Na validação local dos UCs 001 a 003, passaram oito testes unitários, seis testes funcionais Playwright e o Django check. Para UC004, passaram nove testes unitários e o Django check; o teste funcional aguarda execução local. Para UC005, passaram onze testes unitários e o Django check; o Playwright aguarda execução local.
+Na validação local dos UCs 001 a 003, passaram oito testes unitários, seis testes funcionais Playwright e o Django check. Para UC004, passaram nove testes unitários e o Django check; o teste funcional aguarda execução local. Para UC005, passaram onze testes unitários, três testes funcionais Playwright e o Django check. Para UC006, passaram 14 testes unitários no conjunto e o Django check; os três casos Playwright aguardam validação local.

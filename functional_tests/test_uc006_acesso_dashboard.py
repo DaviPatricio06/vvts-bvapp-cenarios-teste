@@ -9,7 +9,9 @@ enquanto D07 não for esclarecida.
 from playwright.sync_api import sync_playwright
 
 
-def test_uc006_fp_a2_perfis_autorizados_acessam_dashboard(app_server_dashboard_perfil):
+def test_uc006_fp_a1_a2_perfis_autorizados_acessam_dashboard(
+    app_server_dashboard_perfil,
+):
     """Cada perfil permitido autentica e visualiza o dashboard."""
     base_url, username = app_server_dashboard_perfil
 

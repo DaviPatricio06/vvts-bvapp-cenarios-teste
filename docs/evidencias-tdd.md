@@ -48,3 +48,11 @@ Após GREEN e REFACTOR, `uv run pytest -q tests` passou com **9 testes**, o Djan
 4. **REFACTOR — `a50d8c3`** (`refactor: centralizar estilo do status do inversor`): a atualização visual do status foi isolada em função JavaScript compartilhada.
 
 Após GREEN e REFACTOR, `uv run pytest -q tests` passou com **11 testes**, o Django check passou e o test client confirmou o destaque no HTML. O Playwright de UC005 aguarda execução local. A detecção depende do status explícito no JSON; não foi criada regra baseada em tempo sem comunicação. A cor e o estilo são uma escolha de implementação a confirmar em D06.
+
+## Controle de acesso ao dashboard — UC006
+
+1. **RED — `af412e2`** (`test: adicionar testes de acesso por perfil UC006 - RED`): os testes para Gestor, Operador de Usina e Técnico de Manutenção falharam na coleta porque os apps de autenticação e grupos ainda não estavam registrados no Django.
+2. **GREEN — `c3aa75a`** (`feat: controlar acesso ao dashboard por perfil UC006 - GREEN`): habilitados autenticação por sessão, tela de login e verificação dos grupos autorizados na página e na API JSON. Os testes funcionais anteriores do dashboard passaram a autenticar antes de abrir a página.
+3. **REFACTOR — `2ce880c`** (`refactor: separar autorizacao do dashboard`): a lista de perfis e a verificação de acesso foram extraídas para `paineis/permissoes.py`.
+
+Após GREEN e REFACTOR, `uv run pytest -q tests` passou com **14 testes** e `uv run python manage.py check` não apontou problemas. O Playwright de UC006 aguarda validação local. A política atual para perfil não listado (403) e usuário anônimo (redirecionamento para login) é uma decisão técnica provisória; D07 permanece para confirmação.
