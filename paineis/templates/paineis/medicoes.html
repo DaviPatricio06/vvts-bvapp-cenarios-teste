@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <title>Consulta de medições</title>
+</head>
+<body>
+  <main>
+    <h1>Consulta de medições</h1>
+    <form method="get" action="/medicoes/">
+      <label for="data-inicial">Data inicial</label>
+      <input id="data-inicial" name="data_inicial" type="date" value="{{ filtros.data_inicial }}">
+      <label for="data-final">Data final</label>
+      <input id="data-final" name="data_final" type="date" value="{{ filtros.data_final }}">
+      <label for="usina">Usina</label>
+      <select id="usina" name="usina">
+        <option value="">Todas</option>
+        {% for item in usinas %}<option value="{{ item }}" {% if filtros.usina == item %}selected{% endif %}>{{ item }}</option>{% endfor %}
+      </select>
+      <label for="inversor">Inversor</label>
+      <select id="inversor" name="inversor">
+        <option value="">Todos</option>
+        {% for item in inversores %}<option value="{{ item }}" {% if filtros.inversor == item %}selected{% endif %}>{{ item }}</option>{% endfor %}
+      </select>
+      <button type="submit">Aplicar filtros</button>
+    </form>
+
+    <table>
+      <thead><tr><th>timestamp</th><th>inversor</th><th>usina</th><th>valor</th></tr></thead>
+      <tbody>
+        {% for medicao in medicoes %}<tr><td>{{ medicao.timestamp }}</td><td>{{ medicao.inversor }}</td><td>{{ medicao.usina }}</td><td>{{ medicao.valor }}</td></tr>{% empty %}<tr><td colspan="4">Nenhuma medição encontrada.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+
+    <form method="post" action="/medicoes/">
+      {% csrf_token %}
+      <input type="hidden" name="data_inicial" value="{{ filtros.data_inicial }}">
+      <input type="hidden" name="data_final" value="{{ filtros.data_final }}">
+      <input type="hidden" name="usina" value="{{ filtros.usina }}">
+      <input type="hidden" name="inversor" value="{{ filtros.inversor }}">
+      <label for="formato">Formato de exportação</label>
+      <select id="formato" name="formato">
+        <option value="csv">CSV</option>
+        <option value="excel">Excel</option>
+      </select>
+      <button type="submit">Exportar</button>
+    </form>
+  </main>
+</body>
+</html>
