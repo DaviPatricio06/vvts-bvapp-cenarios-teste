@@ -11,6 +11,9 @@
     .valor-principal { color: #176b48; font-size: 2rem; font-weight: 700; margin: 0; }
     table { border-collapse: collapse; width: 100%; }
     th, td { border-bottom: 1px solid #e5ece8; padding: .65rem; text-align: left; }
+    .status-badge { border-radius: 999px; display: inline-flex; font-weight: 700; padding: .15rem .6rem; }
+    .status--normal { background: #e8f5ee; color: #14532d; }
+    .status--offline { background: #fee2e2; border: 1px solid #fecaca; color: #991b1b; }
     @media (min-width: 700px) { .cartoes { display: grid; gap: 1rem; grid-template-columns: 1fr 1fr; } }
   </style>
 </head>
@@ -49,7 +52,12 @@
         <tbody>
           {% for inversor in dashboard.inversores %}
             <tr data-inversor="{{ inversor.codigo }}">
-              <td>{{ inversor.codigo }}</td><td data-status>{{ inversor.status }}</td>
+              <td>{{ inversor.codigo }}</td>
+              <td><span
+                class="status-badge {% if inversor.status|lower == 'offline' %}status--offline{% else %}status--normal{% endif %}"
+                data-status="{{ inversor.status|lower }}"
+                data-testid="status-inversor-{{ inversor.codigo }}"
+              >{{ inversor.status }}</span></td>
             </tr>
           {% endfor %}
         </tbody>
@@ -68,7 +76,14 @@
     function atualizarInversores(inversores) {
       for (const inversor of inversores || []) {
         const linha = localizarLinha("[data-inversor]", "inversor", inversor.codigo);
-        if (linha) linha.querySelector("[data-status]").textContent = inversor.status;
+        if (linha) {
+          const status = linha.querySelector("[data-status]");
+          const estaOffline = String(inversor.status).trim().toLowerCase() === "offline";
+          status.textContent = inversor.status;
+          status.dataset.status = estaOffline ? "offline" : "normal";
+          status.classList.toggle("status--offline", estaOffline);
+          status.classList.toggle("status--normal", !estaOffline);
+        }
       }
     }
 

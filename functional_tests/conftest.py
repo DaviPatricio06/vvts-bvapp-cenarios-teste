@@ -69,6 +69,19 @@ def app_server_dashboard_atualizacao(dados_dashboard_json, tmp_path):
         yield url, dados_dashboard_json
 
 
+@pytest.fixture
+def app_server_dashboard_inversor_offline(dados_dashboard_json, tmp_path):
+    """Inicia o dashboard com INV-01 online e INV-02 offline."""
+    dados = json.loads(dados_dashboard_json.read_text(encoding="utf-8"))
+    dados["inversores"][1]["status"] = "Offline"
+    dados_dashboard_json.write_text(json.dumps(dados), encoding="utf-8")
+    with _iniciar_app_server(
+        tmp_path,
+        variaveis_ambiente={"BVAPP_DASHBOARD_DATA_FILE": str(dados_dashboard_json)},
+    ) as url:
+        yield url
+
+
 @contextmanager
 def _iniciar_app_server(tmp_path, formato_falha=None, variaveis_ambiente=None):
     medicoes = [

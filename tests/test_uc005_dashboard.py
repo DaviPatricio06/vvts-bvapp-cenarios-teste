@@ -43,5 +43,5 @@ def test_dashboard_nao_marca_inversores_online_como_offline(tmp_path, monkeypatc
         ],
     )
 
-    assert b"Offline" not in resposta.content
+    assert b'class="status-badge status--offline"' not in resposta.content
     assert resposta.content.count(b'status-badge status--normal') == 2
