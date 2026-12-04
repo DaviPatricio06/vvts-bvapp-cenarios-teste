@@ -63,4 +63,12 @@ Após GREEN e REFACTOR, `uv run pytest -q tests` passou com **14 testes** e `uv 
 2. **GREEN — `c9aa78c`** (`feat: implementar consulta de divergencias UC007 - GREEN`): criada leitura de linhas JSON, rota `/relatorio-divergencias/`, tabela com os sete campos e dados sintéticos de demonstração. O código mostra os valores recebidos sem recalcular percentual, classificar ou filtrar por tolerância.
 3. **REFACTOR — `257c34d`** (`refactor: reutilizar massa de teste do UC007`): a massa JSON unitária foi extraída para uma constante e helper compartilhados pelos testes de repositório e view.
 
-Após GREEN e REFACTOR, o teste unitário do UC007 passou com **2 passed**, a suíte unitária completa com **16 passed**, o Django check passou e o teste funcional Playwright foi coletado. A execução funcional aguarda validação local. Os valores do JSON são demonstração sintética; D08 mantém indefinidos a tolerância, a fórmula percentual e quais registros devem compor a listagem.
+Após GREEN e REFACTOR, o teste unitário do UC007 passou com **2 passed**, a suíte unitária completa com **16 passed**, o Django check passou e o teste funcional passou com **1 passed em 0,65 s** na validação local do usuário. Os valores do JSON são demonstração sintética; D08 mantém indefinidos a tolerância, a fórmula percentual e quais registros devem compor a listagem.
+
+## Filtros do relatório de divergências — UC008
+
+1. **RED — `68cb334`** (`test: adicionar filtros do UC008 - RED`): a coleta dos testes unitários falhou porque `paineis.servicos_relatorio` ainda não existia. O cenário funcional foi automatizado para selecionar Solar Alfa e 03/2026.
+2. **GREEN — `1cdea85`** (`feat: filtrar divergencias por usina e periodo UC008 - GREEN`): adicionados filtros combinados por usina e pelo texto mês/ano, com opções derivadas das linhas disponíveis no JSON.
+3. **REFACTOR — `c92b7ba`** (`refactor: centralizar opcoes de filtro do relatorio`): extraída a geração de opções distintas para uma função reutilizável que mantém a ordem da fonte.
+
+Após GREEN e REFACTOR, `uv run pytest -q tests` passou com **18 testes**, o Django check passou e os testes funcionais de UC007/UC008 foram coletados. O Playwright de UC008 aguarda validação local. D09 registra que o formato mostrado no cenário (`MM/AAAA`) foi adotado como escolha técnica e que campos isolados também são aceitos, sem cenário automatizado para esses fluxos.
