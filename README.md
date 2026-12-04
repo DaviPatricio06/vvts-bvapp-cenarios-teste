@@ -181,48 +181,8 @@ uv run python manage.py check
 
 As fixtures funcionais iniciam o Django com JSON e banco de autenticação temporários. Os dados do módulo continuam persistidos em arquivos JSON; SQLite é usado somente para contas e sessões.
 
-## Git e GitHub
-
-O repositório configurado é `https://github.com/DaviPatricio06/vvts-bvapp-cenarios-teste.git`. A branch `main` já possui os commits RED/GREEN/REFACTOR produzidos até UC010. Para revisar histórico e remoto:
-
-```bash
-git status
-git log --oneline --decorate --graph
-git remote -v
-```
-
-Em uma cópia nova sem histórico, os comandos iniciais são:
-
-```bash
-git init -b main
-git add .
-git commit -m "chore: iniciar mini projeto BVapp"
-git remote add origin https://github.com/DaviPatricio06/vvts-bvapp-cenarios-teste.git
-git push -u origin main
-```
-
-Para publicar os commits locais já preparados no clone atual:
-
-```bash
-git status
-git push -u origin main
-```
-
-Nos próximos ciclos TDD, cada etapa deve ter seu próprio commit após a execução correspondente:
-
-```bash
-git add tests functional_tests
-git commit -m "test: adicionar testes do UC - RED"
-git add paineis config
-git commit -m "feat: implementar UC - GREEN"
-git add .
-git commit -m "refactor: melhorar implementação do UC"
-```
-
-Não repita commits das etapas que já constam no histórico.
-
 ## Entrega ZIP e apresentação
 
-O arquivo `bvapp-cenarios-teste-final.zip` reúne o código-fonte, testes e documentação, sem `.git`, `.venv`, caches ou banco local. O roteiro de demonstração está em `docs/roteiro-apresentacao.md`.
+O arquivo `bvapp-cenarios-teste-final.zip` reúne o código-fonte, testes e documentação, sem ambientes virtuais, caches ou banco local. O roteiro de demonstração está em `docs/roteiro-apresentacao.md`.
 
 O histórico TDD é descrito em `docs/evidencias-tdd.md`. Ele distingue os commits do trabalho atual do código que já existia antes do ciclo TDD.
