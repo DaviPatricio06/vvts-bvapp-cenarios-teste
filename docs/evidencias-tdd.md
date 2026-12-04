@@ -39,3 +39,12 @@ Na validação local do usuário, `uv run pytest -q tests` passou com **8 testes
 3. **REFACTOR — `c8b66c2`** (`refactor: separar atualizacao das secoes do dashboard`): a atualização dos valores, status dos inversores e indicadores foi separada em funções JavaScript menores.
 
 Após GREEN e REFACTOR, `uv run pytest -q tests` passou com **9 testes**, o Django check passou e uma chamada local à API confirmou status 200, `Cache-Control: no-store` e leitura do novo JSON. O teste funcional Playwright aguarda execução local. A1 e A2 permanecem sem expectativas automatizadas enquanto D05 não define o comportamento quando os dados não mudam ou a atualização falha.
+
+## Destaque de inversor offline — UC005
+
+1. **RED — `0609fd3`** (`test: cobrir destaque de inversor offline UC005 - RED`): o teste de renderização falhou porque não havia classes visuais para os status e a fixture offline ainda não existia.
+2. **RED adicional — `5814cb9`** (`test: cobrir estado online do UC005 - RED`): adicionados os testes para garantir que inversores online não recebam o destaque offline; ambos falharam antes da implementação.
+3. **GREEN — `3c1e3e6`** (`feat: destacar inversores offline no dashboard - GREEN`): status explicitamente igual a `Offline` recebe classe visual de destaque e mantém o texto associado ao código do inversor; o mesmo estilo é atualizado durante o polling do UC004.
+4. **REFACTOR — `a50d8c3`** (`refactor: centralizar estilo do status do inversor`): a atualização visual do status foi isolada em função JavaScript compartilhada.
+
+Após GREEN e REFACTOR, `uv run pytest -q tests` passou com **11 testes**, o Django check passou e o test client confirmou o destaque no HTML. O Playwright de UC005 aguarda execução local. A detecção depende do status explícito no JSON; não foi criada regra baseada em tempo sem comunicação. A cor e o estilo são uma escolha de implementação a confirmar em D06.

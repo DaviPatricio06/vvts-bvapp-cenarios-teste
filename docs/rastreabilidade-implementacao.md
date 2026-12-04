@@ -15,6 +15,9 @@
 | Feature 23842, CA02 (25111), UC004 FP/RN1 | Atualiza os dados do dashboard após 15 minutos sem recarga manual | `paineis/views.py`, `config/urls.py`, `paineis/templates/paineis/dashboard.html` | `test_endpoint_dashboard_serve_os_dados_mais_recentes_sem_cache`; `test_uc004_fp_atualiza_sem_recarregar_a_pagina` | Implementado; teste unitário passou. Teste funcional Playwright pendente de execução local |
 | UC004, A1 | Sem alteração no dado durante o ciclo | API e JavaScript do dashboard | Não automatizado; cenário pede observar e D05 deixa o resultado indefinido | A implementação reaplica os dados atuais; nenhuma mensagem ou valor substituto foi definido como regra |
 | UC004, A2 | Falha na atualização automática | API e JavaScript do dashboard | Não automatizado; D05 deixa o resultado indefinido | Em resposta HTTP não bem-sucedida, os valores visíveis não são alterados nem há mensagem; comportamento técnico registrado, aguardando decisão |
+| Feature 23842, CA04 (25113), UC005 FP | Destaca visualmente o status offline e identifica o inversor correspondente | `paineis/templates/paineis/dashboard.html`, `functional_tests/conftest.py` | `test_dashboard_destaca_status_offline_no_inversor_correto`; `test_uc005_fp_destaca_visualmente_o_inversor_offline` | Implementado para o status `Offline` no JSON; teste unitário passou. Teste funcional Playwright pendente |
+| UC005, A1 | Inversores online não recebem destaque offline | Template do dashboard | `test_dashboard_nao_marca_inversores_online_como_offline`; `test_uc005_a1_inversores_online_nao_recebem_destaque_offline` | Implementado; teste unitário passou. Teste funcional Playwright pendente |
+| UC005, A2 | Estado indefinido ou sem resposta | Não definido | Não automatizado | Regra de detecção segue em aberto em D06 |
 
 ## Fonte dos dados
 
@@ -28,6 +31,7 @@ As medições são carregadas por `paineis/repositorio.py` a partir de `paineis/
 - **D03 (UC003):** o JSON fornece `geracao_atual`, status de inversores e uma lista genérica de indicadores. A massa usa valores sintéticos (`Indicador A`, `93.2%`) para demonstrar a renderização; não calcula métricas nem define o significado de geração atual.
 - **D04 (UC003):** o teste mede o clique no link até a navegação completa no navegador local e aplica o limite de 2 segundos. Carga, ambiente oficial e número de usuários não estão especificados.
 - **D05 (UC004):** a atualização ocorre a cada 15 minutos. Hoje, uma resposta HTTP não bem-sucedida não altera os valores já renderizados e não mostra mensagem; falhas de rede não têm tratamento visual. Esse comportamento observado não substitui a decisão sobre tolerância e comunicação ao usuário.
+- **D06 (UC005):** a implementação destaca o status explícito `Offline` (sem diferenciar maiúsculas/minúsculas) com etiqueta vermelha e texto. Não calcula offline por tempo sem comunicação. A regra de detecção e a aparência final precisam de confirmação dos stakeholders.
 
 ## Comandos de verificação
 
@@ -40,7 +44,9 @@ uv run pytest -q tests/test_uc003_dashboard.py
 uv run pytest -q functional_tests/test_uc003_visualizar_dashboard.py
 uv run pytest -q tests/test_uc004_dashboard.py
 uv run pytest -q functional_tests/test_uc004_atualizacao_dashboard.py
+uv run pytest -q tests/test_uc005_dashboard.py
+uv run pytest -q functional_tests/test_uc005_inversor_offline_dashboard.py
 uv run python manage.py check
 ```
 
-Na validação local dos UCs 001 a 003, passaram oito testes unitários, seis testes funcionais Playwright e o Django check. Para UC004, passaram nove testes unitários e o Django check; o teste funcional aguarda execução local.
+Na validação local dos UCs 001 a 003, passaram oito testes unitários, seis testes funcionais Playwright e o Django check. Para UC004, passaram nove testes unitários e o Django check; o teste funcional aguarda execução local. Para UC005, passaram onze testes unitários e o Django check; o Playwright aguarda execução local.
