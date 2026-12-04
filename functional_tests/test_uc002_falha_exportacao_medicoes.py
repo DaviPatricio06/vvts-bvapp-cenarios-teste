@@ -51,3 +51,36 @@ Autor: Davi Patricio de Lima
 # [DÚVIDAS PARA OS STAKEHOLDERS]
 # ---------------------------------------------------------------
 # [D02] Qual texto deve aparecer na mensagem? Quais situações são consideradas falha? O sistema oferece uma opção para tentar novamente?
+
+import os
+
+from functional_tests.helpers import aplicar_filtros
+
+
+def test_uc002_fp_e_a1_falha_na_exportacao_nao_entrega_arquivo(
+    app_server_com_falha_exportacao,
+):
+    """Automatiza a falha simulada para CSV e Excel pelo navegador."""
+    from playwright.sync_api import sync_playwright
+
+    base_url, formato = app_server_com_falha_exportacao
+    base_url = os.getenv("BVAPP_BASE_URL", base_url).rstrip("/")
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = browser.new_page(accept_downloads=True)
+            page.set_default_timeout(3000)
+            page.goto(f"{base_url}/medicoes/")
+            aplicar_filtros(page, "2026-03-01", "2026-03-31", "Solar Alfa", "INV-01")
+            page.get_by_label("Formato de exportação").select_option(formato)
+
+            downloads = []
+            page.on("download", lambda download: downloads.append(download))
+            page.get_by_role("button", name="Exportar").click()
+
+            alerta = page.get_by_role("alert")
+            alerta.wait_for()
+            assert "Não foi possível exportar" in alerta.inner_text()
+            assert downloads == []
+        finally:
+            browser.close()
