@@ -5,7 +5,7 @@ As dúvidas abaixo vêm das lacunas apontadas no walkthrough e no backlog das qu
 | Código | Requisito | Dúvida | Cenários |
 |---|---|---|---|
 | D01 | 23838 / CA02 25103 | O arquivo contém todos os resultados da consulta ou somente os registros da página atual? Há outras colunas e qual a unidade do valor? | UC001 |
-| D02 | 23838 / CA04 25105 | Qual mensagem deve ser exibida e quais situações caracterizam falha de exportação? | UC002 |
+| D02 | 23838 / CA04 25105 | A implementação exibe “Não foi possível exportar as medições.” após exceção na geração. Confirmar a redação final, quais situações caracterizam falha e se deve haver retentativa. | UC002 |
 | D03 | 23842 / CA01 25110 | Quais são os indicadores de desempenho da usina e como é calculada a geração atual? | UC003 |
 | D04 | 23842 / CA03 25112 | Em quais condições (ambiente, carga e usuários) se mede o limite de 2 segundos do RNF-03? | UC003 |
 | D05 | 23842 / CA02 25111 | O que ocorre se a atualização automática falhar? | UC004 |

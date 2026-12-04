@@ -47,7 +47,7 @@ As quatro features somam 14 critérios de aceitação. A feature 28874 não poss
 | UC | Título | Situação |
 |---|---|---|
 | UC001 | Exportar medições da consulta corrente | Implementação inicial; aprovação funcional pendente |
-| UC002 | Tratar falha na exportação de medições | Especificação |
+| UC002 | Tratar falha na exportação de medições | Implementação; aprovação funcional pendente |
 | UC003 | Visualizar dashboard e tempo de carregamento | Especificação |
 | UC004 | Atualizar dashboard automaticamente | Especificação |
 | UC005 | Identificar inversor offline no dashboard | Especificação |

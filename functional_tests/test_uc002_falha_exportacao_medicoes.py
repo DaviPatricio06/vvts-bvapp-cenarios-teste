@@ -80,7 +80,7 @@ def test_uc002_fp_e_a1_falha_na_exportacao_nao_entrega_arquivo(
 
             alerta = page.get_by_role("alert")
             alerta.wait_for()
-            assert "Não foi possível exportar" in alerta.inner_text()
+            assert "Não foi possível exportar as medições" in alerta.inner_text()
             assert downloads == []
         finally:
             browser.close()

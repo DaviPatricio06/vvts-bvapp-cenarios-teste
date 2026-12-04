@@ -11,6 +11,23 @@ def pagina_inclusao_painel(request):
     return render(request, "paineis/inclusao.html")
 
 
+def _resposta_exportacao(formato, medicoes):
+    """Monta a resposta de download após gerar o arquivo por completo."""
+    if formato == "excel":
+        conteudo = gerar_excel(medicoes)
+        resposta = HttpResponse(
+            conteudo,
+            content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        )
+        resposta["Content-Disposition"] = 'attachment; filename="medicoes.xlsx"'
+        return resposta
+
+    conteudo = gerar_csv(medicoes)
+    resposta = HttpResponse(conteudo, content_type="text/csv; charset=utf-8")
+    resposta["Content-Disposition"] = 'attachment; filename="medicoes.csv"'
+    return resposta
+
+
 def consulta_medicoes(request):
     """Exibe medições filtradas e exporta a consulta corrente em CSV."""
     try:
@@ -38,22 +55,8 @@ def consulta_medicoes(request):
         try:
             if os.environ.get("BVAPP_TEST_EXPORT_FAILURE_FORMAT") == formato:
                 raise OSError("Falha de exportação simulada pelo ambiente de teste.")
-            if formato == "excel":
-                conteudo = gerar_excel(filtradas)
-                resposta = HttpResponse(
-                    conteudo,
-                    content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                )
-                resposta["Content-Disposition"] = 'attachment; filename="medicoes.xlsx"'
-                return resposta
-
-            conteudo = gerar_csv(filtradas)
-            resposta = HttpResponse(conteudo, content_type="text/csv; charset=utf-8")
-            resposta["Content-Disposition"] = 'attachment; filename="medicoes.csv"'
-            return resposta
+            return _resposta_exportacao(formato, filtradas)
         except Exception:
-            contexto["erro_exportacao"] = (
-                "Não foi possível exportar as medições. Tente novamente."
-            )
+            contexto["erro_exportacao"] = "Não foi possível exportar as medições."
 
     return render(request, "paineis/medicoes.html", contexto)
