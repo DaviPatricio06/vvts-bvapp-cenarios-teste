@@ -8,6 +8,7 @@ from paineis.repositorio_dashboard import carregar_dashboard
 from paineis.servicos import filtrar_medicoes, gerar_csv, gerar_excel
 from paineis.permissoes import acesso_dashboard_requerido
 from paineis.repositorio_divergencias import carregar_relatorio_divergencias
+from paineis.servicos_relatorio import filtrar_relatorio_divergencias
 
 
 def pagina_inclusao_painel(request):
@@ -66,11 +67,21 @@ def consulta_medicoes(request):
 
 
 def visualizar_relatorio_divergencias(request):
-    registros = carregar_relatorio_divergencias()
+    todos_registros = carregar_relatorio_divergencias()
+    filtros = {
+        "usina": request.GET.get("usina", ""),
+        "mes_ano": request.GET.get("mes_ano", ""),
+    }
+    registros = filtrar_relatorio_divergencias(todos_registros, **filtros)
     return render(
         request,
         "paineis/relatorio_divergencias.html",
-        {"registros": registros},
+        {
+            "registros": registros,
+            "filtros": filtros,
+            "usinas": list(dict.fromkeys(item["usina"] for item in todos_registros)),
+            "periodos": list(dict.fromkeys(item["mes_ano"] for item in todos_registros)),
+        },
     )
 
 

@@ -20,6 +20,23 @@
       <h1>Relatório de divergências</h1>
     </header>
     <section class="painel" aria-label="Resultados de divergências">
+      <form method="get" action="/relatorio-divergencias/">
+        <label for="filtro-usina">Usina</label>
+        <select id="filtro-usina" name="usina">
+          <option value="">Todas</option>
+          {% for item in usinas %}
+            <option value="{{ item }}" {% if filtros.usina == item %}selected{% endif %}>{{ item }}</option>
+          {% endfor %}
+        </select>
+        <label for="filtro-periodo">Período</label>
+        <select id="filtro-periodo" name="mes_ano">
+          <option value="">Todos</option>
+          {% for item in periodos %}
+            <option value="{{ item }}" {% if filtros.mes_ano == item %}selected{% endif %}>{{ item }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit">Aplicar filtros</button>
+      </form>
       <table>
         <thead>
           <tr>
