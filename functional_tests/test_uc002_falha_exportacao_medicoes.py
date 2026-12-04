@@ -66,7 +66,7 @@ def test_uc002_fp_e_a1_falha_na_exportacao_nao_entrega_arquivo(
     base_url, formato = app_server_com_falha_exportacao
     base_url = os.getenv("BVAPP_BASE_URL", base_url).rstrip("/")
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(headless=False, slow_mo=500)
+        browser = playwright.chromium.launch(headless=False, slow_mo=0)
         try:
             page = browser.new_page(accept_downloads=True)
             page.set_default_timeout(3000)

@@ -73,7 +73,7 @@ def test_uc010_fp_a1_a2_controla_acesso_conforme_perfil(app_server_relatorio_per
 
     base_url, username, perfil = app_server_relatorio_perfil
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(headless=False, slow_mo=500)
+        browser = playwright.chromium.launch(headless=False, slow_mo=0)
         try:
             page = browser.new_page()
             autenticar_perfil_relatorio(page, base_url, username)

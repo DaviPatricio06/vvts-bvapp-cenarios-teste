@@ -95,7 +95,7 @@ def test_uc001_fp_exportar_consulta_filtrada_em_csv(app_server, tmp_path):
     campos_obrigatorios = {"timestamp", "inversor", "usina", "valor"}
 
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(headless=False, slow_mo=500)
+        browser = playwright.chromium.launch(headless=False, slow_mo=0)
         try:
             page = browser.new_page(accept_downloads=True)
             page.set_default_timeout(2000)
@@ -170,7 +170,7 @@ def test_uc001_a1_exportar_consulta_filtrada_em_excel(app_server, tmp_path):
 
     base_url = os.getenv("BVAPP_BASE_URL", app_server).rstrip("/")
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(headless=False, slow_mo=500)
+        browser = playwright.chromium.launch(headless=False, slow_mo=0)
         try:
             page = browser.new_page(accept_downloads=True)
             page.set_default_timeout(2000)
@@ -217,7 +217,7 @@ def test_uc001_a2_exportar_consulta_apos_alterar_filtros(app_server, tmp_path):
 
     base_url = os.getenv("BVAPP_BASE_URL", app_server).rstrip("/")
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(headless=False, slow_mo=500)
+        browser = playwright.chromium.launch(headless=False, slow_mo=0)
         try:
             page = browser.new_page(accept_downloads=True)
             page.set_default_timeout(2000)

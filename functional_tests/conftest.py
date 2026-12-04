@@ -37,7 +37,7 @@ def navegador():
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(
             headless=False,
-            slow_mo=50,
+            slow_mo=0,
         )
         yield browser
         browser.close()
