@@ -26,7 +26,7 @@
 | UC009, A2 | Exportação após aplicar filtros | Serviço e view do relatório | `test_exportacao_csv_respeita_filtros_da_consulta`; `test_uc009_a2_exporta_somente_o_relatorio_filtrado` | A implementação exporta o mesmo conjunto filtrado exibido na tela; decisão provisória a confirmar em D10 |
 | Feature 23865, CA05 (24959), UC010 FP/A1 | Gestor e Tesoureiro acessam o relatório | `paineis/permissoes.py`, `paineis/views.py` | `test_perfis_autorizados_acessam_relatorio`; `test_uc010_fp_a1_a2_controla_acesso_conforme_perfil` | Implementado para os dois grupos; testes unitários e funcionais passaram |
 | UC010, A2/A3 | Operador não acessa mesmo com URL direta nem exportação POST | `paineis/permissoes.py`, `paineis/views.py` | `test_operador_nao_acessa_relatorio_nem_exportacao`; teste funcional parametrizado para Operador | Implementado com HTTP 403; apresentação da negativa a confirmar em D11 |
-| Feature 28874, US 28875, Tasks 28876–28877, UC011 | Exportação de geração por usina/período | Nenhum arquivo de implementação | Cenário documental em `functional_tests/test_uc011_exportar_geracao.py`; não há função de teste automatizada | Não implementado: a feature não tem critérios de aceitação e D12 deixa ator, dados, filtros, formato, colunas e resultados indefinidos |
+| Feature 28874, US 28875, Tasks 28876–28877, UC011 | Exportação de geração por usina/período | Nenhum arquivo de implementação | Cenário documental em `functional_tests/test_uc011_exportar_geracao.py`; não há função de teste automatizada | Pulado por decisão do usuário; não implementado devido à ausência de critérios de aceitação e às lacunas de D12 |
 
 ## Fonte dos dados
 
@@ -46,7 +46,7 @@ As medições são carregadas por `paineis/repositorio.py` a partir de `paineis/
 - **D09 (UC008):** a tela usa o texto `MM/AAAA` dos dados e permite combinar os filtros. Campos vazios permanecem opcionais na implementação, então cada filtro pode ser usado isoladamente; confirmar se esse formato e comportamento correspondem à regra de negócio.
 - **D10 (UC009):** CSV e XLSX usam os sete campos mostrados na interface e exportam os resultados filtrados atuais. Confirmar se esse é o escopo esperado, quais colunas devem compor o arquivo e qual mensagem/tratamento deve ocorrer diante de falha.
 - **D11 (UC010):** Gestor e Tesoureiro acessam o relatório. Operador autenticado recebe 403 e visitante é redirecionado ao login; confirmar se essas respostas são adequadas e como a negativa deve ser apresentada.
-- **D12 (UC011):** não iniciar implementação funcional nem TDD sem decisões que permitam escrever expectativas verificáveis. A referência a um endpoint GET e a um modal não especifica dados, contrato, arquivo nem mensagens.
+- **D12 (UC011):** pulado por decisão do usuário. Não houve implementação funcional nem TDD; a referência a um endpoint GET e a um modal não especifica dados, contrato, arquivo nem mensagens.
 
 ## Comandos de verificação
 
@@ -74,4 +74,4 @@ uv run pytest -q functional_tests/test_uc010_acesso_relatorio.py
 uv run python manage.py check
 ```
 
-Na validação local, UCs 001 a 010 foram aprovados pelo usuário; UC010 passou junto a UC007–UC009 com oito testes funcionais. A suíte tem 24 testes unitários aprovados e o Django check passou. UC011 permanece sem implementação até esclarecer D12.
+Na validação local, UCs 001 a 010 foram aprovados pelo usuário; UC010 passou junto a UC007–UC009 com oito testes funcionais. A suíte tem 24 testes unitários aprovados e o Django check passou. UC011 foi pulado por decisão do usuário e não integra a entrega implementada.

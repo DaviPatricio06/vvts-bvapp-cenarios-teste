@@ -91,4 +91,4 @@ Após GREEN e REFACTOR, `uv run pytest -q tests` passou com **24 testes** e o Dj
 
 ## Exportação de geração — UC011
 
-O UC011 não iniciou um ciclo RED/GREEN/REFACTOR. A feature 28874 não possui critérios de aceitação; o cenário identifica apenas referências técnicas a um endpoint GET e a um modal, sem definir ator, dados retornados, formato do arquivo, filtros ou resultados verificáveis. D12 lista as decisões necessárias. Nenhum teste foi criado para não apresentar uma funcionalidade simulada como concluída.
+O UC011 foi pulado por decisão do usuário e não iniciou um ciclo RED/GREEN/REFACTOR. A feature 28874 não possui critérios de aceitação; o cenário identifica apenas referências técnicas a um endpoint GET e a um modal, sem definir ator, dados retornados, formato do arquivo, filtros ou resultados verificáveis. D12 lista as decisões necessárias caso o caso de uso volte ao escopo. Nenhum teste ou código foi criado para UC011.
