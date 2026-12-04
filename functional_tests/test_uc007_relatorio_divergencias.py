@@ -61,3 +61,55 @@ Autor: Davi Patricio de Lima
 # [DÚVIDAS PARA OS STAKEHOLDERS]
 # ---------------------------------------------------------------
 # [D08] O relatório lista só divergências acima da tolerância ou todas as faturas? Como se calcula a diferença percentual, qual energia é a base e quem define a tolerância?
+
+
+def test_uc007_fp_exibe_campos_do_relatorio_divergencias(
+    app_server_relatorio_divergencias,
+):
+    """Exibe as linhas recebidas e os sete campos enumerados no CA02."""
+    from playwright.sync_api import sync_playwright
+
+    registros_esperados = [
+        [
+            "03/2026",
+            "Solar Alfa",
+            "1.000 kWh",
+            "950 kWh",
+            "50 kWh",
+            "5,26%",
+            "Fora da tolerância",
+        ],
+        [
+            "04/2026",
+            "Solar Beta",
+            "800 kWh",
+            "760 kWh",
+            "40 kWh",
+            "5,26%",
+            "Fora da tolerância",
+        ],
+    ]
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = browser.new_page()
+            page.goto(f"{app_server_relatorio_divergencias}/relatorio-divergencias/")
+
+            assert page.get_by_role("heading", name="Relatório de divergências").is_visible()
+            cabecalhos = page.locator("thead th").all_text_contents()
+            assert cabecalhos == [
+                "Mês/Ano",
+                "Usina",
+                "Energia medida",
+                "Energia faturada",
+                "Diferença absoluta",
+                "Diferença percentual",
+                "Status",
+            ]
+            linhas = page.locator("tbody tr").all()
+            assert len(linhas) == len(registros_esperados)
+            for linha, valores in zip(linhas, registros_esperados, strict=True):
+                assert linha.locator("td").all_text_contents() == valores
+        finally:
+            browser.close()

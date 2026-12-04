@@ -104,6 +104,38 @@ def app_server_dashboard_perfil(request, dados_dashboard_json, tmp_path):
         yield url, username
 
 
+@pytest.fixture
+def app_server_relatorio_divergencias(tmp_path):
+    """Servidor com exemplos precomputados de divergência para o UC007."""
+    dados = [
+        {
+            "mes_ano": "03/2026",
+            "usina": "Solar Alfa",
+            "energia_medida": "1.000 kWh",
+            "energia_faturada": "950 kWh",
+            "diferenca_absoluta": "50 kWh",
+            "diferenca_percentual": "5,26%",
+            "status": "Fora da tolerância",
+        },
+        {
+            "mes_ano": "04/2026",
+            "usina": "Solar Beta",
+            "energia_medida": "800 kWh",
+            "energia_faturada": "760 kWh",
+            "diferenca_absoluta": "40 kWh",
+            "diferenca_percentual": "5,26%",
+            "status": "Fora da tolerância",
+        },
+    ]
+    arquivo = tmp_path / "relatorio_divergencias.json"
+    arquivo.write_text(json.dumps(dados), encoding="utf-8")
+    with _iniciar_app_server(
+        tmp_path,
+        variaveis_ambiente={"BVAPP_DIVERGENCIAS_DATA_FILE": str(arquivo)},
+    ) as url:
+        yield url
+
+
 @contextmanager
 def _iniciar_app_server(
     tmp_path, formato_falha=None, variaveis_ambiente=None, perfil=None
