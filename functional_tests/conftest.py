@@ -55,6 +55,7 @@ def app_server_dashboard(dados_dashboard_json, tmp_path):
     with _iniciar_app_server(
         tmp_path,
         variaveis_ambiente={"BVAPP_DASHBOARD_DATA_FILE": str(dados_dashboard_json)},
+        perfil=("Gestor", "gestor"),
     ) as url:
         yield url
 
@@ -65,6 +66,7 @@ def app_server_dashboard_atualizacao(dados_dashboard_json, tmp_path):
     with _iniciar_app_server(
         tmp_path,
         variaveis_ambiente={"BVAPP_DASHBOARD_DATA_FILE": str(dados_dashboard_json)},
+        perfil=("Gestor", "gestor"),
     ) as url:
         yield url, dados_dashboard_json
 
@@ -78,6 +80,7 @@ def app_server_dashboard_inversor_offline(dados_dashboard_json, tmp_path):
     with _iniciar_app_server(
         tmp_path,
         variaveis_ambiente={"BVAPP_DASHBOARD_DATA_FILE": str(dados_dashboard_json)},
+        perfil=("Gestor", "gestor"),
     ) as url:
         yield url
 

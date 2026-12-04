@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Acessar dashboard</title>
+  <style>
+    body { margin: 0; background: #f3f6f4; color: #18332a; font: 16px/1.5 system-ui, sans-serif; }
+    main { background: white; border: 1px solid #dbe5df; border-radius: 12px; margin: 4rem auto; max-width: 28rem; padding: 1.5rem; }
+    label { display: block; font-weight: 600; margin-top: 1rem; }
+    input { box-sizing: border-box; font: inherit; padding: .5rem; width: 100%; }
+    button { background: #176b48; border: 0; border-radius: 6px; color: white; cursor: pointer; font: inherit; margin-top: 1.25rem; padding: .6rem 1rem; }
+    .erro { color: #991b1b; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Acessar dashboard</h1>
+    {% if form.errors %}<p class="erro" role="alert">Usuário ou senha inválidos.</p>{% endif %}
+    <form method="post">
+      {% csrf_token %}
+      <label for="id_username">Usuário</label>
+      <input id="id_username" name="username" type="text" autocomplete="username" required>
+      <label for="id_password">Senha</label>
+      <input id="id_password" name="password" type="password" autocomplete="current-password" required>
+      <input type="hidden" name="next" value="{{ next }}">
+      <button type="submit">Entrar</button>
+    </form>
+  </main>
+</body>
+</html>

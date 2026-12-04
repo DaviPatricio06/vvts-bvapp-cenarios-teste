@@ -4,7 +4,7 @@ from django.test import Client
 
 
 def test_endpoint_dashboard_serve_os_dados_mais_recentes_sem_cache(
-    tmp_path, monkeypatch
+    tmp_path, monkeypatch, usuario_dashboard
 ):
     arquivo = tmp_path / "dashboard.json"
     dados = {
@@ -16,6 +16,7 @@ def test_endpoint_dashboard_serve_os_dados_mais_recentes_sem_cache(
     arquivo.write_text(json.dumps(dados), encoding="utf-8")
     monkeypatch.setenv("BVAPP_DASHBOARD_DATA_FILE", str(arquivo))
     cliente = Client()
+    cliente.force_login(usuario_dashboard)
 
     resposta_inicial = cliente.get("/dashboard/dados/")
     assert resposta_inicial.status_code == 200

@@ -58,6 +58,8 @@ Autor: Davi Patricio de Lima
 
 from time import perf_counter
 
+from functional_tests.helpers import autenticar_perfil_dashboard
+
 
 def test_uc003_fp_exibe_dashboard_e_carrega_em_ate_dois_segundos(
     app_server_dashboard,
@@ -70,6 +72,7 @@ def test_uc003_fp_exibe_dashboard_e_carrega_em_ate_dois_segundos(
         try:
             page = browser.new_page()
             page.set_default_timeout(3000)
+            autenticar_perfil_dashboard(page, app_server_dashboard)
             page.goto(f"{app_server_dashboard}/medicoes/")
             inicio = perf_counter()
             page.get_by_role("link", name="Dashboard").click()

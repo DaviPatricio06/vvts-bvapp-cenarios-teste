@@ -24,5 +24,6 @@ def test_uc006_fp_a2_perfis_autorizados_acessam_dashboard(app_server_dashboard_p
 
             page.wait_for_url(f"{base_url}/dashboard/")
             assert page.get_by_role("heading", name="Dashboard da usina Solar Alfa").is_visible()
+            assert page.request.get(f"{base_url}/dashboard/dados/").status == 200
         finally:
             browser.close()

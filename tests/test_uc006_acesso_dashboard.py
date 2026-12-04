@@ -23,3 +23,4 @@ def test_perfis_previstos_podem_acessar_dashboard(perfil):
 
     assert resposta.status_code == 200
     assert b"Dashboard da usina" in resposta.content
+    assert cliente.get("/dashboard/dados/").status_code == 200

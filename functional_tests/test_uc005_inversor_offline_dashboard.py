@@ -64,10 +64,13 @@ def test_uc005_fp_destaca_visualmente_o_inversor_offline(
     """Confere destaque e associação do status offline ao INV-02."""
     from playwright.sync_api import sync_playwright
 
+from functional_tests.helpers import autenticar_perfil_dashboard
+
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
         try:
             page = browser.new_page()
+            autenticar_perfil_dashboard(page, app_server_dashboard_inversor_offline)
             page.goto(f"{app_server_dashboard_inversor_offline}/dashboard/")
 
             online = page.get_by_test_id("status-inversor-INV-01")
@@ -96,6 +99,7 @@ def test_uc005_a1_inversores_online_nao_recebem_destaque_offline(
         browser = playwright.chromium.launch()
         try:
             page = browser.new_page()
+            autenticar_perfil_dashboard(page, app_server_dashboard)
             page.goto(f"{app_server_dashboard}/dashboard/")
 
             for codigo in ("INV-01", "INV-02"):

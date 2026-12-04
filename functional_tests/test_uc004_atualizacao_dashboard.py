@@ -59,6 +59,8 @@ Autor: Davi Patricio de Lima
 
 import json
 
+from functional_tests.helpers import autenticar_perfil_dashboard
+
 
 def test_uc004_fp_atualiza_sem_recarregar_a_pagina(app_server_dashboard_atualizacao):
     """Controla o relógio do navegador e verifica o ciclo de 15 minutos."""
@@ -70,6 +72,7 @@ def test_uc004_fp_atualiza_sem_recarregar_a_pagina(app_server_dashboard_atualiza
         try:
             page = browser.new_page()
             page.set_default_timeout(5000)
+            autenticar_perfil_dashboard(page, base_url)
             page.clock.install()
             page.goto(f"{base_url}/dashboard/")
 
