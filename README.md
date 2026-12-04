@@ -11,7 +11,7 @@ Projeto individual de organização de cenários de teste do BVapp, elaborado a 
 
 ## Estado atual
 
-O projeto está sendo desenvolvido por caso de uso. **UC001 — Exportar medições** possui uma implementação inicial em Django, com dados JSON de demonstração, filtros, exportação CSV/XLSX, testes unitários e testes funcionais Playwright. UC002 a UC011 permanecem como especificações e ainda não estão implementados.
+O projeto está sendo desenvolvido por caso de uso. **UC001 — Exportar medições** e **UC002 — Tratar falha na exportação** possuem implementação em Django, testes unitários e testes funcionais Playwright. UC003 a UC011 permanecem como especificações e ainda não estão implementados.
 
 Os fluxos definidos do UC001 são FP (CSV), A1 (Excel) e A2 (alteração de filtros). O resultado de A3 (consulta sem dados) segue indefinido nos requisitos: nesta versão, a interface informa que não há medições e os arquivos contêm somente o cabeçalho. Essa observação não substitui uma decisão dos stakeholders.
 
@@ -38,7 +38,7 @@ bvapp-cenarios-teste-main/
     └── duvidas_stakeholders.md        # lacunas sem regras inventadas
 ```
 
-Os arquivos `test_ucNNN_*.py` preservam os cenários recebidos. UC001 possui verificações executáveis; os cenários dos outros casos de uso ainda são documentação e não devem ser considerados automação concluída.
+Os arquivos `test_ucNNN_*.py` preservam os cenários recebidos. UC001 e UC002 possuem verificações executáveis; os cenários UC003 a UC011 ainda são documentação e não devem ser considerados automação concluída.
 
 As quatro features somam 14 critérios de aceitação. A feature 28874 não possui CAs no backlog; o cenário registra essa lacuna sem criar requisitos.
 
@@ -70,6 +70,8 @@ Abra `http://127.0.0.1:8000/medicoes/`. Os dados são lidos de `paineis/data/med
 ```bash
 uv run pytest -q tests/test_uc001_medicoes.py
 uv run pytest -q functional_tests/test_uc001_exportar_medicoes.py
+uv run pytest -q tests/test_uc002_exportacao.py
+uv run pytest -q functional_tests/test_uc002_falha_exportacao_medicoes.py
 uv run python manage.py check
 ```
 

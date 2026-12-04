@@ -25,6 +25,8 @@ As medições são carregadas por `paineis/repositorio.py` a partir de `paineis/
 ```bash
 uv run pytest -q tests/test_uc001_medicoes.py
 uv run pytest -q functional_tests/test_uc001_exportar_medicoes.py
+uv run pytest -q tests/test_uc002_exportacao.py
+uv run pytest -q functional_tests/test_uc002_falha_exportacao_medicoes.py
 uv run python manage.py check
 ```
 
