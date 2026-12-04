@@ -4,6 +4,7 @@ import socket
 import subprocess
 import sys
 import time
+from contextlib import contextmanager
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import urlopen
@@ -17,6 +18,20 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 @pytest.fixture
 def app_server(tmp_path):
     """Inicia o app Django e fornece dados JSON temporários para o UC001."""
+    with _iniciar_app_server(tmp_path) as url:
+        yield url
+
+
+@pytest.fixture(params=("csv", "excel"))
+def app_server_com_falha_exportacao(tmp_path, request):
+    """Inicia o servidor com falha de exportação simulada para cada formato."""
+    formato = request.param
+    with _iniciar_app_server(tmp_path, formato_falha=formato) as url:
+        yield url, formato
+
+
+@contextmanager
+def _iniciar_app_server(tmp_path, formato_falha=None):
     medicoes = [
         {
             "timestamp": "2026-03-05T10:00:00-03:00",
@@ -49,6 +64,9 @@ def app_server(tmp_path):
     ambiente["DJANGO_SETTINGS_MODULE"] = "config.settings"
     ambiente["BVAPP_DATA_FILE"] = str(arquivo_dados)
     ambiente["PYTHONPATH"] = str(PROJECT_ROOT)
+    ambiente.pop("BVAPP_TEST_EXPORT_FAILURE_FORMAT", None)
+    if formato_falha:
+        ambiente["BVAPP_TEST_EXPORT_FAILURE_FORMAT"] = formato_falha
 
     processo = subprocess.Popen(
         [

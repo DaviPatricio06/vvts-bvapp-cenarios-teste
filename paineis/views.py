@@ -1,3 +1,5 @@
+import os
+
 from django.http import HttpResponse
 from django.shortcuts import render
 
@@ -24,25 +26,34 @@ def consulta_medicoes(request):
         "inversor": parametros.get("inversor", ""),
     }
     filtradas = filtrar_medicoes(medicoes, filtros)
+    contexto = {
+        "filtros": filtros,
+        "medicoes": filtradas,
+        "usinas": sorted({medicao["usina"] for medicao in medicoes}),
+        "inversores": sorted({medicao["inversor"] for medicao in medicoes}),
+    }
 
     if request.method == "POST":
         formato = request.POST.get("formato", "csv")
-        if formato == "excel":
-            resposta = HttpResponse(
-                gerar_excel(filtradas),
-                content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            )
-            resposta["Content-Disposition"] = 'attachment; filename="medicoes.xlsx"'
+        try:
+            if os.environ.get("BVAPP_TEST_EXPORT_FAILURE_FORMAT") == formato:
+                raise OSError("Falha de exportação simulada pelo ambiente de teste.")
+            if formato == "excel":
+                conteudo = gerar_excel(filtradas)
+                resposta = HttpResponse(
+                    conteudo,
+                    content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                )
+                resposta["Content-Disposition"] = 'attachment; filename="medicoes.xlsx"'
+                return resposta
+
+            conteudo = gerar_csv(filtradas)
+            resposta = HttpResponse(conteudo, content_type="text/csv; charset=utf-8")
+            resposta["Content-Disposition"] = 'attachment; filename="medicoes.csv"'
             return resposta
+        except Exception:
+            contexto["erro_exportacao"] = (
+                "Não foi possível exportar as medições. Tente novamente."
+            )
 
-        resposta = HttpResponse(gerar_csv(filtradas), content_type="text/csv; charset=utf-8")
-        resposta["Content-Disposition"] = 'attachment; filename="medicoes.csv"'
-        return resposta
-
-    usinas = sorted({medicao["usina"] for medicao in medicoes})
-    inversores = sorted({medicao["inversor"] for medicao in medicoes})
-    return render(
-        request,
-        "paineis/medicoes.html",
-        {"filtros": filtros, "medicoes": filtradas, "usinas": usinas, "inversores": inversores},
-    )
+    return render(request, "paineis/medicoes.html", contexto)
