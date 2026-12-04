@@ -62,6 +62,9 @@ Autor: Davi Patricio de Lima
 # O ator aplica filtros para os quais não há medições.
 # A exportação sem linhas não foi definida; registrar o comportamento observado
 # sem presumir mensagem nem arquivo vazio.
+# Observação obtida nesta versão: a página mostra "Nenhuma medição encontrada";
+# CSV e Excel iniciam o download com somente o cabeçalho. Isso não é um critério
+# de aceitação e permanece sujeito à decisão dos stakeholders.
 
 # [RN1] - CORRESPONDÊNCIA DA CONSULTA
 # ---------------------------------------------------------------
@@ -81,6 +84,8 @@ import os
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
+from functional_tests.helpers import aplicar_filtros
+
 
 def test_uc001_fp_exportar_consulta_filtrada_em_csv(app_server, tmp_path):
     """Automatiza o FP do UC001 por navegador, do filtro ao download CSV."""
@@ -96,11 +101,7 @@ def test_uc001_fp_exportar_consulta_filtrada_em_csv(app_server, tmp_path):
             page.set_default_timeout(2000)
             page.goto(f"{base_url}/medicoes/")
 
-            page.get_by_label("Data inicial").fill("2026-03-01")
-            page.get_by_label("Data final").fill("2026-03-31")
-            page.get_by_label("Usina").select_option(label="Solar Alfa")
-            page.get_by_label("Inversor").select_option(label="INV-01")
-            page.get_by_role("button", name="Aplicar filtros").click()
+            aplicar_filtros(page, "2026-03-01", "2026-03-31", "Solar Alfa", "INV-01")
 
             tabela = page.get_by_role("table")
             cabecalhos = [
@@ -174,11 +175,7 @@ def test_uc001_a1_exportar_consulta_filtrada_em_excel(app_server, tmp_path):
             page = browser.new_page(accept_downloads=True)
             page.set_default_timeout(2000)
             page.goto(f"{base_url}/medicoes/")
-            page.get_by_label("Data inicial").fill("2026-03-01")
-            page.get_by_label("Data final").fill("2026-03-31")
-            page.get_by_label("Usina").select_option(label="Solar Alfa")
-            page.get_by_label("Inversor").select_option(label="INV-01")
-            page.get_by_role("button", name="Aplicar filtros").click()
+            aplicar_filtros(page, "2026-03-01", "2026-03-31", "Solar Alfa", "INV-01")
 
             url_consulta = page.url
             navegacoes = []
@@ -210,5 +207,43 @@ def test_uc001_a1_exportar_consulta_filtrada_em_excel(app_server, tmp_path):
                 "2026-03-05T10:00:00-03:00", "INV-01", "Solar Alfa", "125.50",
                 "2026-03-20T11:30:00-03:00", "INV-01", "Solar Alfa", "130.25",
             ]
+        finally:
+            browser.close()
+
+
+def test_uc001_a2_exportar_consulta_apos_alterar_filtros(app_server, tmp_path):
+    """Garante que uma nova exportação acompanhe os filtros atualizados."""
+    from playwright.sync_api import sync_playwright
+
+    base_url = os.getenv("BVAPP_BASE_URL", app_server).rstrip("/")
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = browser.new_page(accept_downloads=True)
+            page.set_default_timeout(2000)
+            page.goto(f"{base_url}/medicoes/")
+            aplicar_filtros(page, "2026-03-01", "2026-03-31", "Solar Alfa", "INV-01")
+
+            aplicar_filtros(page, "2026-03-01", "2026-03-31", "Solar Beta", "INV-03")
+            linhas = page.get_by_role("table").locator("tbody tr").all_inner_texts()
+            assert linhas == ["2026-03-12T09:15:00-03:00\tINV-03\tSolar Beta\t98.00"]
+
+            page.get_by_label("Formato de exportação").select_option("csv")
+            with page.expect_download() as download_info:
+                page.get_by_role("button", name="Exportar").click()
+            download = download_info.value
+            arquivo = tmp_path / download.suggested_filename
+            download.save_as(arquivo)
+
+            with arquivo.open(encoding="utf-8-sig", newline="") as csv_file:
+                leitor = csv.DictReader(csv_file)
+                assert list(leitor) == [
+                    {
+                        "timestamp": "2026-03-12T09:15:00-03:00",
+                        "inversor": "INV-03",
+                        "usina": "Solar Beta",
+                        "valor": "98.00",
+                    }
+                ]
         finally:
             browser.close()

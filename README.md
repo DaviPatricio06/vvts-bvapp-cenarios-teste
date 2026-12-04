@@ -9,36 +9,68 @@ Projeto individual de organização de cenários de teste do BVapp, elaborado a 
 
 **Autor informado no projeto:** Davi Patricio de Lima.
 
-## Estrutura
+## Estado atual
+
+O projeto está sendo desenvolvido por caso de uso. **UC001 — Exportar medições** possui uma implementação inicial em Django, com dados JSON de demonstração, filtros, exportação CSV/XLSX, testes unitários e testes funcionais Playwright. UC002 a UC011 permanecem como especificações e ainda não estão implementados.
+
+Os fluxos definidos do UC001 são FP (CSV), A1 (Excel) e A2 (alteração de filtros). O resultado de A3 (consulta sem dados) segue indefinido nos requisitos: nesta versão, a interface informa que não há medições e os arquivos contêm somente o cabeçalho. Essa observação não substitui uma decisão dos stakeholders.
+
+## Estrutura atual
 
 ```
-bvapp-didatico/
-├── config/                           # configuração do projeto Django
-├── paineis/                          # exemplo didático Django original, preservado
+bvapp-cenarios-teste-main/
+├── config/                           # configuração e rotas Django
+├── paineis/
+│   ├── data/medicoes.json             # dados locais de demonstração
+│   ├── repositorio.py                 # leitura de medições em JSON
+│   ├── servicos.py                    # filtros e exportadores CSV/XLSX
+│   ├── views.py                       # consulta e download dos arquivos
+│   └── templates/                     # interface da consulta
+├── tests/                             # testes unitários do UC001
 ├── functional_tests/
-│   ├── test_rf001_inclusao_painel.py # arquivo original, com cenários fora do escopo removidos
-│   └── test_ucNNN_*.py               # cenários documentais por caso de uso
+│   ├── conftest.py                    # servidor e dados JSON isolados
+│   ├── helpers.py                     # ações compartilhadas do navegador
+│   └── test_ucNNN_*.py                # cenários funcionais/documentais
 └── docs/
     ├── rastreabilidade.md             # critérios de aceitação x casos de uso
+    ├── rastreabilidade-implementacao.md
+    ├── evidencias-tdd.md
     └── duvidas_stakeholders.md        # lacunas sem regras inventadas
 ```
 
-Os arquivos `test_ucNNN_*.py` seguem o estilo narrativo do pacote de referência: objetivo, requisitos, ator, pré-condições, dados, resultado esperado, fluxo principal `[FP]`, fluxos alternativos `[A#]`, regras `[RN#]` e uma seção final de dúvidas para os stakeholders em cada arquivo. Não há código de automação nos cenários. A aplicação Django original foi mantida.
+Os arquivos `test_ucNNN_*.py` preservam os cenários recebidos. UC001 possui verificações executáveis; os cenários dos outros casos de uso ainda são documentação e não devem ser considerados automação concluída.
 
 As quatro features somam 14 critérios de aceitação. A feature 28874 não possui CAs no backlog; o cenário registra essa lacuna sem criar requisitos.
 
 ## Casos de uso
 
-| UC | Título |
-|---|---|
-| UC001 | Exportar medições da consulta corrente |
-| UC002 | Tratar falha na exportação de medições |
-| UC003 | Visualizar dashboard e tempo de carregamento |
-| UC004 | Atualizar dashboard automaticamente |
-| UC005 | Identificar inversor offline no dashboard |
-| UC006 | Controlar acesso ao dashboard por perfil |
-| UC007 | Consultar relatório de divergências por usina e período |
-| UC008 | Filtrar relatório de divergências |
-| UC009 | Exportar relatório de divergências |
-| UC010 | Controlar acesso ao relatório por perfil |
-| UC011 | Exportar dados de geração por usina e período (requisitos incompletos) |
+| UC | Título | Situação |
+|---|---|---|
+| UC001 | Exportar medições da consulta corrente | Implementação inicial; aprovação funcional pendente |
+| UC002 | Tratar falha na exportação de medições | Especificação |
+| UC003 | Visualizar dashboard e tempo de carregamento | Especificação |
+| UC004 | Atualizar dashboard automaticamente | Especificação |
+| UC005 | Identificar inversor offline no dashboard | Especificação |
+| UC006 | Controlar acesso ao dashboard por perfil | Especificação |
+| UC007 | Consultar relatório de divergências por usina e período | Especificação |
+| UC008 | Filtrar relatório de divergências | Especificação |
+| UC009 | Exportar relatório de divergências | Especificação |
+| UC010 | Controlar acesso ao relatório por perfil | Especificação |
+| UC011 | Exportar dados de geração por usina e período (requisitos incompletos) | Especificação |
+
+## Executar UC001
+
+```bash
+uv sync
+uv run python manage.py runserver
+```
+
+Abra `http://127.0.0.1:8000/medicoes/`. Os dados são lidos de `paineis/data/medicoes.json`; para apontar a aplicação a outro arquivo JSON, defina `BVAPP_DATA_FILE`.
+
+```bash
+uv run pytest -q tests/test_uc001_medicoes.py
+uv run pytest -q functional_tests/test_uc001_exportar_medicoes.py
+uv run python manage.py check
+```
+
+O histórico TDD é descrito em `docs/evidencias-tdd.md`. Ele distingue os commits do trabalho atual do código que já existia antes do ciclo TDD.
