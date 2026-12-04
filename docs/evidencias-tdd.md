@@ -20,6 +20,6 @@ Os dois REDs registram a criação das abstrações cobertas pelos testes, não 
 
 1. **RED — `2b47994`** (`test: automatizar falhas de exportacao do UC002 - RED`): os testes unitários falharam nos dois formatos porque a view deixava a exceção do exportador propagar; o teste funcional também não encontrou ainda a fixture de falha simulada.
 2. **GREEN — `de638a8`** (`feat: informar falhas de exportacao do UC002 - GREEN`): a view passou a renderizar uma mensagem de erro sem cabeçalho de download, e a fixture parametrizada simula falha em CSV e Excel.
-3. **REFACTOR — commit deste ciclo:** a montagem da resposta de download foi extraída para `_resposta_exportacao`; a mensagem foi mantida genérica para não definir política de retentativa enquanto D02 segue em aberto.
+3. **REFACTOR — `8ffe9e1`** (`refactor: organizar tratamento de falha do UC002`): a montagem da resposta de download foi extraída para `_resposta_exportacao`; a mensagem foi mantida genérica para não definir política de retentativa enquanto D02 segue em aberto.
 
 Após GREEN e REFACTOR, `uv run pytest -q tests` passou com **7 testes** e `uv run python manage.py check` não apontou problemas. O ambiente do agente bloqueia a abertura do socket pelo fixture funcional; os dois casos Playwright de UC002 devem ser executados no terminal local.
