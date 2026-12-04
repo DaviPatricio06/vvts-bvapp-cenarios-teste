@@ -79,4 +79,12 @@ Após GREEN e REFACTOR, `uv run pytest -q tests` passou com **18 testes**, o Dja
 2. **GREEN — `6f0b7bd`** (`feat: exportar relatorio em CSV e Excel UC009 - GREEN`): implementados downloads CSV/XLSX com os sete campos apresentados na tela. A exportação usa os filtros atuais, escolha técnica provisória enquanto D10 está aberta.
 3. **REFACTOR — `b77e6a0`** (`refactor: centralizar montagem da exportacao do UC009`): a seleção de conteúdo, MIME type e nome do arquivo foi centralizada no serviço do relatório.
 
-Após GREEN e REFACTOR, `uv run pytest -q tests` passou com **21 testes**, incluindo três testes unitários de exportação, e o Django check passou. Os três testes funcionais Playwright foram coletados e aguardam execução local. O cenário de falha não recebeu expectativa automatizada porque D10 não define a resposta; a view ainda não trata esse erro.
+Após GREEN e REFACTOR, `uv run pytest -q tests` passou com **21 testes**, incluindo três testes unitários de exportação, e o Django check passou. Na validação local do usuário, a suíte funcional de UC007 a UC009 passou com **5 passed em 3,41 s**. O cenário de falha não recebeu expectativa automatizada porque D10 não define a resposta; a view ainda não trata esse erro.
+
+## Controle de acesso ao relatório — UC010
+
+1. **RED — `4d8935a`** (`test: adicionar controle de acesso ao relatorio UC010 - RED`): o teste do Operador falhou porque a view pública do relatório respondia HTTP 200 em vez de restringir o perfil, inclusive no POST de exportação.
+2. **GREEN — `60ac0e2`** (`feat: controlar acesso ao relatorio UC010 - GREEN`): adicionada autorização dos grupos Gestor e Tesoureiro à rota do relatório e exportação; Operador recebe HTTP 403. Os testes de UC007–UC009 passaram a autenticar uma conta Gestor.
+3. **REFACTOR — `5c5c859`** (`refactor: compartilhar massa JSON dos testes do relatorio`): a fixture JSON usada pelos testes funcionais de relatório foi compartilhada.
+
+Após GREEN e REFACTOR, `uv run pytest -q tests` passou com **24 testes** e o Django check passou. Os testes funcionais de UC007 a UC010 foram coletados; os três casos parametrizados de UC010 aguardam validação local. D11 mantém pendente a confirmação do formato da negativa e do comportamento anônimo.

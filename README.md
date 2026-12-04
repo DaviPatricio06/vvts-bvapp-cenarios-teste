@@ -11,7 +11,7 @@ Projeto individual de organização de cenários de teste do BVapp, elaborado a 
 
 ## Estado atual
 
-O projeto está sendo desenvolvido por caso de uso. UC001 a UC008 possuem implementação em Django e seus testes funcionais passaram no ambiente local do usuário. **UC009 — Exportar relatório de divergências** também está implementado; seus testes funcionais aguardam validação local. UC010 e UC011 permanecem como especificações.
+O projeto está sendo desenvolvido por caso de uso. UC001 a UC009 possuem implementação em Django e seus testes funcionais passaram no ambiente local do usuário. **UC010 — Controlar acesso ao relatório por perfil** também está implementado; seus testes funcionais aguardam validação local. UC011 permanece como especificação.
 
 Os fluxos definidos do UC001 são FP (CSV), A1 (Excel) e A2 (alteração de filtros). O resultado de A3 (consulta sem dados) segue indefinido nos requisitos: nesta versão, a interface informa que não há medições e os arquivos contêm somente o cabeçalho. Essa observação não substitui uma decisão dos stakeholders.
 
@@ -44,7 +44,7 @@ bvapp-cenarios-teste-main/
     └── duvidas_stakeholders.md        # lacunas sem regras inventadas
 ```
 
-Os arquivos `test_ucNNN_*.py` preservam os cenários recebidos. UC001 a UC009 possuem verificações executáveis; os cenários UC010 e UC011 ainda são documentação e não devem ser considerados automação concluída.
+Os arquivos `test_ucNNN_*.py` preservam os cenários recebidos. UC001 a UC010 possuem verificações executáveis; UC011 ainda é documentação e não deve ser considerado automação concluída.
 
 As quatro features somam 14 critérios de aceitação. A feature 28874 não possui CAs no backlog; o cenário registra essa lacuna sem criar requisitos.
 
@@ -60,8 +60,8 @@ As quatro features somam 14 critérios de aceitação. A feature 28874 não poss
 | UC006 | Controlar acesso ao dashboard por perfil | Implementação; três testes funcionais passaram |
 | UC007 | Consultar relatório de divergências por usina e período | Implementação; testes unitários e funcional passaram |
 | UC008 | Filtrar relatório de divergências | Implementação; testes funcionais passaram |
-| UC009 | Exportar relatório de divergências | Implementação; testes funcionais pendentes |
-| UC010 | Controlar acesso ao relatório por perfil | Especificação |
+| UC009 | Exportar relatório de divergências | Implementação; testes funcionais passaram |
+| UC010 | Controlar acesso ao relatório por perfil | Implementação; testes funcionais pendentes |
 | UC011 | Exportar dados de geração por usina e período (requisitos incompletos) | Especificação |
 
 ## Executar UC001
@@ -110,6 +110,8 @@ uv run pytest -q tests/test_uc008_filtros_relatorio_divergencias.py
 uv run pytest -q functional_tests/test_uc008_filtros_relatorio_divergencias.py
 uv run pytest -q tests/test_uc009_exportar_relatorio_divergencias.py
 uv run pytest -q functional_tests/test_uc009_exportar_relatorio_divergencias.py
+uv run pytest -q tests/test_uc010_acesso_relatorio.py
+uv run pytest -q functional_tests/test_uc010_acesso_relatorio.py
 uv run python manage.py check
 ```
 
@@ -118,5 +120,7 @@ O UC007 exibe os valores fornecidos em `paineis/data/relatorio_divergencias.json
 No UC008, o período usa o texto `MM/AAAA` dos dados e os dois filtros podem ser combinados; campos vazios permanecem opcionais na implementação atual. D09 mantém pendente a confirmação do formato oficial e do uso isolado dos filtros.
 
 No UC009, CSV e XLSX incluem os sete campos visíveis. A exportação segue os filtros atuais como escolha técnica registrada em D10; colunas oficiais e resposta a falhas ainda precisam de confirmação.
+
+O UC010 permite acesso ao relatório e à exportação para contas nos grupos `Gestor` e `Tesoureiro`. Operador de Usina recebe HTTP 403; visitante é redirecionado ao login. A apresentação da negativa segue pendente em D11.
 
 O histórico TDD é descrito em `docs/evidencias-tdd.md`. Ele distingue os commits do trabalho atual do código que já existia antes do ciclo TDD.
