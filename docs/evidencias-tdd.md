@@ -31,3 +31,11 @@ Após GREEN e REFACTOR, `uv run pytest -q tests` passou com **7 testes** e `uv r
 3. **REFACTOR — `6e0d111`** (`refactor: compartilhar leitura JSON entre repositorios`): a leitura comum de arquivos JSON foi extraída para `paineis/armazenamento_json.py`. Após a refatoração, os oito testes unitários e o Django check passaram; o Django test client confirmou HTTP 200 e dados renderizados.
 
 Na validação local do usuário, `uv run pytest -q tests` passou com **8 testes**, os testes funcionais de UC001 a UC003 passaram juntos com **6 passed em 4,63 s**, e `uv run python manage.py check` não apontou problemas. O teste funcional mede o clique no link do dashboard até a navegação completa, em ambiente local, e verifica o limite de 2 segundos nesse contexto. D04 mantém em aberto as condições oficiais de carga e ambiente. D03 mantém em aberto quais indicadores e qual semântica de “geração atual” devem ser usados; os nomes e valores da massa atual são dados sintéticos de demonstração, sem cálculo de negócio.
+
+## Atualização automática do dashboard — UC004
+
+1. **RED — `1504ebf`** (`test: automatizar atualizacao periodica UC004 - RED`): o teste unitário recebeu 404 porque `/dashboard/dados/` ainda não existia; o teste funcional falhou na preparação porque a fixture de dados mutáveis ainda não existia.
+2. **GREEN — `86f809c`** (`feat: atualizar dashboard automaticamente a cada 15 minutos - GREEN`): criada a API JSON sem cache, o polling de 15 minutos no navegador e a fixture que permite alterar o JSON durante o teste.
+3. **REFACTOR — `c8b66c2`** (`refactor: separar atualizacao das secoes do dashboard`): a atualização dos valores, status dos inversores e indicadores foi separada em funções JavaScript menores.
+
+Após GREEN e REFACTOR, `uv run pytest -q tests` passou com **9 testes**, o Django check passou e uma chamada local à API confirmou status 200, `Cache-Control: no-store` e leitura do novo JSON. O teste funcional Playwright aguarda execução local. A1 e A2 permanecem sem expectativas automatizadas enquanto D05 não define o comportamento quando os dados não mudam ou a atualização falha.
