@@ -11,7 +11,7 @@ Projeto individual de organização de cenários de teste do BVapp, elaborado a 
 
 ## Estado atual
 
-O projeto está sendo desenvolvido por caso de uso. **UC001 — Exportar medições**, **UC002 — Tratar falha na exportação** e **UC003 — Visualizar dashboard** possuem implementação em Django e testes unitários. UC001 e UC002 também passaram pelos testes funcionais Playwright no ambiente local do usuário. UC004 a UC011 permanecem como especificações.
+O projeto está sendo desenvolvido por caso de uso. **UC001 — Exportar medições**, **UC002 — Tratar falha na exportação** e **UC003 — Visualizar dashboard** possuem implementação em Django. Os oito testes unitários e os seis testes funcionais desses casos passaram no ambiente local do usuário. UC004 a UC011 permanecem como especificações.
 
 Os fluxos definidos do UC001 são FP (CSV), A1 (Excel) e A2 (alteração de filtros). O resultado de A3 (consulta sem dados) segue indefinido nos requisitos: nesta versão, a interface informa que não há medições e os arquivos contêm somente o cabeçalho. Essa observação não substitui uma decisão dos stakeholders.
 
@@ -51,7 +51,7 @@ As quatro features somam 14 critérios de aceitação. A feature 28874 não poss
 |---|---|---|
 | UC001 | Exportar medições da consulta corrente | Implementação inicial; aprovação funcional pendente |
 | UC002 | Tratar falha na exportação de medições | Implementação; aprovação funcional pendente |
-| UC003 | Visualizar dashboard e tempo de carregamento | Implementação; aprovação funcional pendente |
+| UC003 | Visualizar dashboard e tempo de carregamento | Implementação; testes locais passaram, aguardando aprovação do usuário |
 | UC004 | Atualizar dashboard automaticamente | Especificação |
 | UC005 | Identificar inversor offline no dashboard | Especificação |
 | UC006 | Controlar acesso ao dashboard por perfil | Especificação |
