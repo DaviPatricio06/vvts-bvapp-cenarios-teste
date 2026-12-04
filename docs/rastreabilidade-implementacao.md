@@ -2,13 +2,13 @@
 
 | Requisito/cenário | Comportamento coberto | Código | Teste | Situação |
 |---|---|---|---|---|
-| Feature 23838, CA01 (25101), FP | Exporta a consulta em CSV | `paineis/servicos.py`, `paineis/views.py` | `test_uc001_fp_exportar_consulta_filtrada_em_csv`; testes unitários de CSV | Implementado; teste funcional precisa ser executado no ambiente local |
-| Feature 23838, CA01 (25101), A1 | Exporta a consulta em XLSX | `paineis/servicos.py`, `paineis/views.py` | `test_uc001_a1_exportar_consulta_filtrada_em_excel`; teste unitário XLSX | Implementado; teste funcional precisa ser executado no ambiente local |
+| Feature 23838, CA01 (25101), FP | Exporta a consulta em CSV | `paineis/servicos.py`, `paineis/views.py` | `test_uc001_fp_exportar_consulta_filtrada_em_csv`; testes unitários de CSV | Implementado; teste funcional passou na validação local |
+| Feature 23838, CA01 (25101), A1 | Exporta a consulta em XLSX | `paineis/servicos.py`, `paineis/views.py` | `test_uc001_a1_exportar_consulta_filtrada_em_excel`; teste unitário XLSX | Implementado; teste funcional passou na validação local |
 | Feature 23838, CA02 (25103), FP/A1 | Arquivo contém os mesmos registros exibidos e as quatro colunas exigidas | `paineis/servicos.py` | Testes de exportação CSV/XLSX | Implementado para os resultados carregados; a dúvida D01 continua registrada |
-| Feature 23838, CA03 (25104), FP/A1 | Download não navega para outra página | `paineis/templates/paineis/medicoes.html` | Testes funcionais CSV/XLSX verificam URL e eventos de navegação | Implementado; teste funcional precisa ser executado no ambiente local |
-| UC001, A2 | Alterar usina/inversor atualiza tabela e novo CSV | `paineis/servicos.py`, `paineis/views.py` | `test_uc001_a2_exportar_consulta_apos_alterar_filtros`; `test_filtrar_medicoes_reflete_a_consulta_alterada` | Implementado; teste funcional precisa ser executado no ambiente local |
+| Feature 23838, CA03 (25104), FP/A1 | Download não navega para outra página | `paineis/templates/paineis/medicoes.html` | Testes funcionais CSV/XLSX verificam URL e eventos de navegação | Implementado; teste funcional passou na validação local |
+| UC001, A2 | Alterar usina/inversor atualiza tabela e novo CSV | `paineis/servicos.py`, `paineis/views.py` | `test_uc001_a2_exportar_consulta_apos_alterar_filtros`; `test_filtrar_medicoes_reflete_a_consulta_alterada` | Implementado; teste funcional passou na validação local |
 | UC001, A3 | Consulta sem resultados | `paineis/templates/paineis/medicoes.html`, `paineis/views.py` | Observação manual via Django test client | Comportamento observado, não definido como critério: página informa ausência; CSV/XLSX baixam somente o cabeçalho. Aguardando decisão dos stakeholders |
-| Feature 23838, CA04 (25105), UC002 FP/A1 | Em falha ao gerar CSV ou XLSX, mostra erro e não inicia download | `paineis/views.py`, `paineis/templates/paineis/medicoes.html` | `test_falha_no_exportador_mostra_erro_sem_anexar_arquivo`; `test_uc002_fp_e_a1_falha_na_exportacao_nao_entrega_arquivo` | Implementado; 2 testes unitários passaram. Testes funcionais Playwright precisam ser executados no ambiente local |
+| Feature 23838, CA04 (25105), UC002 FP/A1 | Em falha ao gerar CSV ou XLSX, mostra erro e não inicia download | `paineis/views.py`, `paineis/templates/paineis/medicoes.html` | `test_falha_no_exportador_mostra_erro_sem_anexar_arquivo`; `test_uc002_fp_e_a1_falha_na_exportacao_nao_entrega_arquivo` | Implementado; 2 testes unitários e 2 testes funcionais passaram na validação local |
 
 ## Fonte dos dados
 
@@ -30,4 +30,4 @@ uv run pytest -q functional_tests/test_uc002_falha_exportacao_medicoes.py
 uv run python manage.py check
 ```
 
-Na execução de desenvolvimento dos UCs 001 e 002, os sete testes unitários e `manage.py check` passaram. O ambiente de execução do agente bloqueia sockets locais, então os testes funcionais Playwright precisam ser executados no terminal do projeto.
+Na validação local dos UCs 001 e 002, passaram sete testes unitários, cinco testes funcionais Playwright e o Django check não apontou problemas.
