@@ -63,3 +63,99 @@ Autor: Davi Patricio de Lima
 # [DÚVIDAS PARA OS STAKEHOLDERS]
 # ---------------------------------------------------------------
 # [D10] O arquivo deve incluir somente as linhas filtradas ou todo o relatório? Quais colunas devem ser exportadas? Qual mensagem aparece se a geração falhar?
+
+
+def test_uc009_fp_exporta_relatorio_em_csv(app_server_relatorio_divergencias, tmp_path):
+    """Baixa o relatório visível em CSV com os campos apresentados na tela."""
+    import csv
+
+    from playwright.sync_api import sync_playwright
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = browser.new_page(accept_downloads=True)
+            page.goto(f"{app_server_relatorio_divergencias}/relatorio-divergencias/")
+            page.get_by_label("Formato de exportação").select_option("csv")
+            with page.expect_download() as download_info:
+                page.get_by_role("button", name="Exportar relatório").click()
+            download = download_info.value
+            arquivo = tmp_path / download.suggested_filename
+            download.save_as(arquivo)
+
+            assert arquivo.suffix == ".csv"
+            with arquivo.open(encoding="utf-8-sig", newline="") as csv_file:
+                leitor = csv.DictReader(csv_file)
+                linhas = list(leitor)
+            assert leitor.fieldnames == [
+                "Mês/Ano",
+                "Usina",
+                "Energia medida",
+                "Energia faturada",
+                "Diferença absoluta",
+                "Diferença percentual",
+                "Status",
+            ]
+            assert [linha["Usina"] for linha in linhas] == ["Solar Alfa", "Solar Beta"]
+        finally:
+            browser.close()
+
+
+def test_uc009_a1_exporta_relatorio_em_excel(app_server_relatorio_divergencias, tmp_path):
+    """Baixa uma planilha XLSX contendo os registros e os campos visíveis."""
+    from xml.etree import ElementTree as ET
+    from zipfile import ZipFile
+
+    from playwright.sync_api import sync_playwright
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = browser.new_page(accept_downloads=True)
+            page.goto(f"{app_server_relatorio_divergencias}/relatorio-divergencias/")
+            page.get_by_label("Formato de exportação").select_option("excel")
+            with page.expect_download() as download_info:
+                page.get_by_role("button", name="Exportar relatório").click()
+            download = download_info.value
+            arquivo = tmp_path / download.suggested_filename
+            download.save_as(arquivo)
+
+            assert arquivo.suffix == ".xlsx"
+            with ZipFile(arquivo) as planilha:
+                raiz = ET.fromstring(planilha.read("xl/worksheets/sheet1.xml"))
+            valores = [item.text for item in raiz.findall(".//{*}c/{*}is/{*}t")]
+            assert "Mês/Ano" in valores
+            assert "Solar Alfa" in valores
+            assert "Solar Beta" in valores
+            assert "Fora da tolerância" in valores
+        finally:
+            browser.close()
+
+
+def test_uc009_a2_exporta_somente_o_relatorio_filtrado(app_server_relatorio_divergencias, tmp_path):
+    """A escolha técnica atual exporta o mesmo subconjunto exibido na tela."""
+    import csv
+
+    from playwright.sync_api import sync_playwright
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = browser.new_page(accept_downloads=True)
+            page.goto(f"{app_server_relatorio_divergencias}/relatorio-divergencias/")
+            page.get_by_label("Usina").select_option(label="Solar Alfa")
+            page.get_by_label("Período").select_option(label="03/2026")
+            page.get_by_role("button", name="Aplicar filtros").click()
+            page.get_by_label("Formato de exportação").select_option("csv")
+            with page.expect_download() as download_info:
+                page.get_by_role("button", name="Exportar relatório").click()
+            download = download_info.value
+            arquivo = tmp_path / download.suggested_filename
+            download.save_as(arquivo)
+
+            with arquivo.open(encoding="utf-8-sig", newline="") as csv_file:
+                linhas = list(csv.DictReader(csv_file))
+            assert [linha["Usina"] for linha in linhas] == ["Solar Alfa"]
+            assert [linha["Mês/Ano"] for linha in linhas] == ["03/2026"]
+        finally:
+            browser.close()
