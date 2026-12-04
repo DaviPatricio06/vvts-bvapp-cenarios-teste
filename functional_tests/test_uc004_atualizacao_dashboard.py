@@ -68,7 +68,7 @@ def test_uc004_fp_atualiza_sem_recarregar_a_pagina(app_server_dashboard_atualiza
 
     base_url, arquivo_dashboard = app_server_dashboard_atualizacao
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(headless=False, slow_mo=0)
+        browser = playwright.chromium.launch(headless=False, slow_mo=50)
         try:
             page = browser.new_page()
             page.set_default_timeout(5000)

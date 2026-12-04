@@ -67,7 +67,7 @@ def test_uc005_fp_destaca_visualmente_o_inversor_offline(
     from playwright.sync_api import sync_playwright
 
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(headless=False, slow_mo=0)
+        browser = playwright.chromium.launch(headless=False, slow_mo=50)
         try:
             page = browser.new_page()
             autenticar_perfil_dashboard(page, app_server_dashboard_inversor_offline)
@@ -96,7 +96,7 @@ def test_uc005_a1_inversores_online_nao_recebem_destaque_offline(
     from playwright.sync_api import sync_playwright
 
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(headless=False, slow_mo=0)
+        browser = playwright.chromium.launch(headless=False, slow_mo=50)
         try:
             page = browser.new_page()
             autenticar_perfil_dashboard(page, app_server_dashboard)

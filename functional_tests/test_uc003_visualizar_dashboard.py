@@ -68,7 +68,7 @@ def test_uc003_fp_exibe_dashboard_e_carrega_em_ate_dois_segundos(
     from playwright.sync_api import sync_playwright
 
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(headless=False, slow_mo=0)
+        browser = playwright.chromium.launch(headless=False, slow_mo=50)
         try:
             page = browser.new_page()
             page.set_default_timeout(3000)

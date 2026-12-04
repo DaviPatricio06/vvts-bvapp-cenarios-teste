@@ -74,7 +74,7 @@ def test_uc008_fp_filtra_relatorio_por_usina_e_mes_ano(
     from functional_tests.helpers import autenticar_perfil_relatorio
 
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(headless=False, slow_mo=0)
+        browser = playwright.chromium.launch(headless=False, slow_mo=50)
         try:
             page = browser.new_page()
             autenticar_perfil_relatorio(
