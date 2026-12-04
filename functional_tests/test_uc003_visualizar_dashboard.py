@@ -55,3 +55,34 @@ Autor: Davi Patricio de Lima
 # ---------------------------------------------------------------
 # [D03] Quais indicadores de desempenho devem aparecer e como são calculados? O que significa “geração atual” (instante, dia ou ciclo)?
 # [D04] Em qual ambiente, volume de dados e número de usuários simultâneos deve ser medido o limite de 2 segundos do RNF-03? O tempo inclui toda a página ou apenas os indicadores?
+
+from time import perf_counter
+
+
+def test_uc003_fp_exibe_dashboard_e_carrega_em_ate_dois_segundos(
+    app_server_dashboard,
+):
+    """Verifica categorias do CA01 e mede a navegação local completa."""
+    from playwright.sync_api import sync_playwright
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = browser.new_page()
+            page.set_default_timeout(3000)
+            inicio = perf_counter()
+            resposta = page.goto(f"{app_server_dashboard}/dashboard/")
+            duracao = perf_counter() - inicio
+
+            assert resposta is not None and resposta.status == 200
+            assert duracao <= 2.0
+            assert page.get_by_role("heading", name="Dashboard da usina Solar Alfa").is_visible()
+            assert page.get_by_test_id("geracao-atual").inner_text() == "184.5 kWh"
+            assert page.get_by_text("INV-01").is_visible()
+            assert page.get_by_text("INV-02").is_visible()
+            assert page.get_by_text("Online", exact=True).count() == 2
+            assert page.get_by_role("heading", name="Indicadores de desempenho").is_visible()
+            assert page.get_by_text("Indicador A").is_visible()
+            assert page.get_by_text("93.2 %").is_visible()
+        finally:
+            browser.close()
