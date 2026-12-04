@@ -56,3 +56,44 @@ Autor: Davi Patricio de Lima
 # [DÚVIDAS PARA OS STAKEHOLDERS]
 # ---------------------------------------------------------------
 # [D05] Qual tolerância é aceita em torno dos 15 minutos? O que o usuário vê quando uma atualização falha ou os dados permanecem indisponíveis?
+
+import json
+
+
+def test_uc004_fp_atualiza_sem_recarregar_a_pagina(app_server_dashboard_atualizacao):
+    """Controla o relógio do navegador e verifica o ciclo de 15 minutos."""
+    from playwright.sync_api import sync_playwright
+
+    base_url, arquivo_dashboard = app_server_dashboard_atualizacao
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = browser.new_page()
+            page.set_default_timeout(5000)
+            page.clock.install()
+            page.goto(f"{base_url}/dashboard/")
+
+            geracao = page.get_by_test_id("geracao-atual")
+            assert "184.5 kWh" in geracao.inner_text()
+            url_inicial = page.url
+            navegacoes = []
+            page.on(
+                "framenavigated",
+                lambda frame: navegacoes.append(frame.url)
+                if frame == page.main_frame
+                else None,
+            )
+
+            dados = json.loads(arquivo_dashboard.read_text(encoding="utf-8"))
+            dados["geracao_atual"]["valor"] = "205.7"
+            arquivo_dashboard.write_text(json.dumps(dados), encoding="utf-8")
+            page.clock.fast_forward(15 * 60 * 1000)
+            page.wait_for_function(
+                "document.querySelector('[data-testid=geracao-atual]').textContent.includes('205.7')"
+            )
+
+            assert "205.7 kWh" in geracao.inner_text()
+            assert page.url == url_inicial
+            assert navegacoes == []
+        finally:
+            browser.close()
