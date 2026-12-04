@@ -24,8 +24,9 @@
 | Feature 23865, CA03 (24956), UC008 FP | Filtra relatório pela combinação de usina e mês/ano | `paineis/servicos_relatorio.py`, `paineis/views.py`, `paineis/templates/paineis/relatorio_divergencias.html` | `test_filtrar_relatorio_combina_usina_e_mes_ano`; `test_pagina_aplica_filtros_selecionados`; `test_uc008_fp_filtra_relatorio_por_usina_e_mes_ano` | Implementado; dois testes unitários e os testes funcionais UC007/UC008 passaram. Formato oficial e filtros isolados continuam em D09 |
 | Feature 23865, CA04 (24958), UC009 FP/A1 | Exporta o relatório em CSV ou Excel | `paineis/servicos.py`, `paineis/servicos_relatorio.py`, `paineis/views.py`, `paineis/templates/paineis/relatorio_divergencias.html` | `test_gerar_csv_relatorio_exporta_cabecalhos_e_registros`; `test_gerar_excel_relatorio_cria_planilha_com_sete_colunas`; `test_uc009_fp_exporta_relatorio_em_csv`; `test_uc009_a1_exporta_relatorio_em_excel` | Implementado; três testes unitários e três funcionais passaram |
 | UC009, A2 | Exportação após aplicar filtros | Serviço e view do relatório | `test_exportacao_csv_respeita_filtros_da_consulta`; `test_uc009_a2_exporta_somente_o_relatorio_filtrado` | A implementação exporta o mesmo conjunto filtrado exibido na tela; decisão provisória a confirmar em D10 |
-| Feature 23865, CA05 (24959), UC010 FP/A1 | Gestor e Tesoureiro acessam o relatório | `paineis/permissoes.py`, `paineis/views.py` | `test_perfis_autorizados_acessam_relatorio`; `test_uc010_fp_a1_a2_controla_acesso_conforme_perfil` | Implementado para os dois grupos; testes unitários passaram. Playwright pendente de validação local |
+| Feature 23865, CA05 (24959), UC010 FP/A1 | Gestor e Tesoureiro acessam o relatório | `paineis/permissoes.py`, `paineis/views.py` | `test_perfis_autorizados_acessam_relatorio`; `test_uc010_fp_a1_a2_controla_acesso_conforme_perfil` | Implementado para os dois grupos; testes unitários e funcionais passaram |
 | UC010, A2/A3 | Operador não acessa mesmo com URL direta nem exportação POST | `paineis/permissoes.py`, `paineis/views.py` | `test_operador_nao_acessa_relatorio_nem_exportacao`; teste funcional parametrizado para Operador | Implementado com HTTP 403; apresentação da negativa a confirmar em D11 |
+| Feature 28874, US 28875, Tasks 28876–28877, UC011 | Exportação de geração por usina/período | Nenhum arquivo de implementação | Cenário documental em `functional_tests/test_uc011_exportar_geracao.py`; não há função de teste automatizada | Não implementado: a feature não tem critérios de aceitação e D12 deixa ator, dados, filtros, formato, colunas e resultados indefinidos |
 
 ## Fonte dos dados
 
@@ -45,6 +46,7 @@ As medições são carregadas por `paineis/repositorio.py` a partir de `paineis/
 - **D09 (UC008):** a tela usa o texto `MM/AAAA` dos dados e permite combinar os filtros. Campos vazios permanecem opcionais na implementação, então cada filtro pode ser usado isoladamente; confirmar se esse formato e comportamento correspondem à regra de negócio.
 - **D10 (UC009):** CSV e XLSX usam os sete campos mostrados na interface e exportam os resultados filtrados atuais. Confirmar se esse é o escopo esperado, quais colunas devem compor o arquivo e qual mensagem/tratamento deve ocorrer diante de falha.
 - **D11 (UC010):** Gestor e Tesoureiro acessam o relatório. Operador autenticado recebe 403 e visitante é redirecionado ao login; confirmar se essas respostas são adequadas e como a negativa deve ser apresentada.
+- **D12 (UC011):** não iniciar implementação funcional nem TDD sem decisões que permitam escrever expectativas verificáveis. A referência a um endpoint GET e a um modal não especifica dados, contrato, arquivo nem mensagens.
 
 ## Comandos de verificação
 
@@ -72,4 +74,4 @@ uv run pytest -q functional_tests/test_uc010_acesso_relatorio.py
 uv run python manage.py check
 ```
 
-Na validação local, UCs 001 a 009 foram aprovados pelo usuário; UC009 passou junto a UC007/UC008 com cinco testes funcionais. UC010 passou com 24 testes unitários no conjunto e o Django check; seus três casos Playwright aguardam validação local.
+Na validação local, UCs 001 a 010 foram aprovados pelo usuário; UC010 passou junto a UC007–UC009 com oito testes funcionais. A suíte tem 24 testes unitários aprovados e o Django check passou. UC011 permanece sem implementação até esclarecer D12.

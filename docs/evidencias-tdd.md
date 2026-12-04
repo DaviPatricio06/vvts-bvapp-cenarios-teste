@@ -87,4 +87,8 @@ Após GREEN e REFACTOR, `uv run pytest -q tests` passou com **21 testes**, inclu
 2. **GREEN — `60ac0e2`** (`feat: controlar acesso ao relatorio UC010 - GREEN`): adicionada autorização dos grupos Gestor e Tesoureiro à rota do relatório e exportação; Operador recebe HTTP 403. Os testes de UC007–UC009 passaram a autenticar uma conta Gestor.
 3. **REFACTOR — `5c5c859`** (`refactor: compartilhar massa JSON dos testes do relatorio`): a fixture JSON usada pelos testes funcionais de relatório foi compartilhada.
 
-Após GREEN e REFACTOR, `uv run pytest -q tests` passou com **24 testes** e o Django check passou. Os testes funcionais de UC007 a UC010 foram coletados; os três casos parametrizados de UC010 aguardam validação local. D11 mantém pendente a confirmação do formato da negativa e do comportamento anônimo.
+Após GREEN e REFACTOR, `uv run pytest -q tests` passou com **24 testes** e o Django check passou. Na validação local do usuário, os testes funcionais de UC007 a UC010 passaram juntos com **8 passed em 12,07 s**. D11 mantém pendente a confirmação do formato da negativa e do comportamento anônimo.
+
+## Exportação de geração — UC011
+
+O UC011 não iniciou um ciclo RED/GREEN/REFACTOR. A feature 28874 não possui critérios de aceitação; o cenário identifica apenas referências técnicas a um endpoint GET e a um modal, sem definir ator, dados retornados, formato do arquivo, filtros ou resultados verificáveis. D12 lista as decisões necessárias. Nenhum teste foi criado para não apresentar uma funcionalidade simulada como concluída.

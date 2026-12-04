@@ -11,7 +11,7 @@ Projeto individual de organização de cenários de teste do BVapp, elaborado a 
 
 ## Estado atual
 
-O projeto está sendo desenvolvido por caso de uso. UC001 a UC009 possuem implementação em Django e seus testes funcionais passaram no ambiente local do usuário. **UC010 — Controlar acesso ao relatório por perfil** também está implementado; seus testes funcionais aguardam validação local. UC011 permanece como especificação.
+O projeto está sendo desenvolvido por caso de uso. UC001 a UC010 possuem implementação em Django e seus testes funcionais passaram no ambiente local do usuário. UC011 permanece sem implementação porque a feature 28874 não tem critérios de aceitação e o cenário deixa indefinido o comportamento funcional necessário.
 
 Os fluxos definidos do UC001 são FP (CSV), A1 (Excel) e A2 (alteração de filtros). O resultado de A3 (consulta sem dados) segue indefinido nos requisitos: nesta versão, a interface informa que não há medições e os arquivos contêm somente o cabeçalho. Essa observação não substitui uma decisão dos stakeholders.
 
@@ -61,8 +61,8 @@ As quatro features somam 14 critérios de aceitação. A feature 28874 não poss
 | UC007 | Consultar relatório de divergências por usina e período | Implementação; testes unitários e funcional passaram |
 | UC008 | Filtrar relatório de divergências | Implementação; testes funcionais passaram |
 | UC009 | Exportar relatório de divergências | Implementação; testes funcionais passaram |
-| UC010 | Controlar acesso ao relatório por perfil | Implementação; testes funcionais pendentes |
-| UC011 | Exportar dados de geração por usina e período (requisitos incompletos) | Especificação |
+| UC010 | Controlar acesso ao relatório por perfil | Implementação; testes funcionais passaram |
+| UC011 | Exportar dados de geração por usina e período (requisitos incompletos) | Aguardando critérios de aceitação e decisões de D12 |
 
 ## Executar UC001
 
