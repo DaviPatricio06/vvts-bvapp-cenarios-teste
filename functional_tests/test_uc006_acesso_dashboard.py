@@ -1,69 +1,28 @@
 """
 UC006 - Controlar acesso ao dashboard por perfil
 
-Objetivo: Verificar que os perfis explicitamente listados conseguem acessar o dashboard.
-
-Requisitos:
-- Feature 23842 - Dashboard de indicadores (Epic 23761)
-- CA05 (25114) - acesso para Gestor, Operador de Usina e Técnico de Manutenção
-
-Ator:
-- Gestor
-- Operador de Usina
-- Técnico de Manutenção
-- Usuário com perfil não listado, para observar o comportamento sem inferir regra
-
-Pré-condições:
-- Há uma conta de teste para cada perfil.
-- O dashboard possui dados para a Usina Solar Alfa.
-- Cada sessão é iniciada separadamente para que um perfil não reutilize permissões de outro.
-
-Dados de teste:
-- Usuários Gestor, Operador de Usina e Técnico de Manutenção.
-- Usuário Tesoureiro como perfil fora da lista de autorizados.
-
-Resultado esperado (resumo):
-Os três perfis especificados acessam o dashboard. O CA não descreve a resposta para perfis não listados nem para usuários não autenticados.
-
-Autor: Davi Patricio de Lima
-
-# [FP] - ACESSO COMO GESTOR
-# ---------------------------------------------------------------
-
-# O Gestor autentica-se e seleciona o dashboard.
-# O sistema permite o acesso e exibe os indicadores disponíveis.
-
-# [A1] - ACESSO COMO OPERADOR DE USINA
-# ---------------------------------------------------------------
-
-# O Operador de Usina autentica-se e seleciona o dashboard.
-# O sistema permite o acesso, conforme CA05.
-
-# [A2] - ACESSO COMO TÉCNICO DE MANUTENÇÃO
-# ---------------------------------------------------------------
-
-# O Técnico de Manutenção autentica-se e seleciona o dashboard.
-# O sistema permite o acesso, conforme CA05.
-
-# [A3] - PERFIL NÃO LISTADO
-# ---------------------------------------------------------------
-
-# O Tesoureiro tenta acessar o dashboard.
-# Resultado esperado: NÃO DEFINIDO no CA05 [D07].
-
-# [A4] - USUÁRIO NÃO AUTENTICADO
-# ---------------------------------------------------------------
-
-# Uma sessão sem autenticação tenta abrir o dashboard.
-# Resultado esperado: NÃO DEFINIDO nos critérios da feature [D07].
-
-# [RN1] - PERFIS COM ACESSO DEFINIDO
-# ---------------------------------------------------------------
-
-# Gestor, Operador de Usina e Técnico de Manutenção têm acesso ao dashboard.
-
+Feature 23842, CA05 (25114). Verifica acesso dos três perfis explicitamente
+listados. O cenário não presume a resposta para perfil não listado ou anônimo
+enquanto D07 não for esclarecida.
 """
 
-# [DÚVIDAS PARA OS STAKEHOLDERS]
-# ---------------------------------------------------------------
-# [D07] Perfis não mencionados devem ter acesso negado? Como a negativa deve ocorrer (menu, mensagem, redirecionamento)? Qual deve ser o comportamento de usuário não autenticado?
+from playwright.sync_api import sync_playwright
+
+
+def test_uc006_fp_a2_perfis_autorizados_acessam_dashboard(app_server_dashboard_perfil):
+    """Cada perfil permitido autentica e visualiza o dashboard."""
+    base_url, username = app_server_dashboard_perfil
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = browser.new_page()
+            page.goto(f"{base_url}/accounts/login/")
+            page.get_by_label("Usuário").fill(username)
+            page.get_by_label("Senha").fill("teste123")
+            page.get_by_role("button", name="Entrar").click()
+
+            page.wait_for_url(f"{base_url}/dashboard/")
+            assert page.get_by_role("heading", name="Dashboard da usina Solar Alfa").is_visible()
+        finally:
+            browser.close()

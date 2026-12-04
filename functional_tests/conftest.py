@@ -82,8 +82,29 @@ def app_server_dashboard_inversor_offline(dados_dashboard_json, tmp_path):
         yield url
 
 
+@pytest.fixture(
+    params=(
+        ("Gestor", "gestor"),
+        ("Operador de Usina", "operador"),
+        ("Técnico de Manutenção", "tecnico"),
+    ),
+    ids=("gestor", "operador", "tecnico"),
+)
+def app_server_dashboard_perfil(request, dados_dashboard_json, tmp_path):
+    """Cria uma conta isolada para cada perfil autorizado pelo CA05."""
+    perfil, username = request.param
+    with _iniciar_app_server(
+        tmp_path,
+        variaveis_ambiente={"BVAPP_DASHBOARD_DATA_FILE": str(dados_dashboard_json)},
+        perfil=(perfil, username),
+    ) as url:
+        yield url, username
+
+
 @contextmanager
-def _iniciar_app_server(tmp_path, formato_falha=None, variaveis_ambiente=None):
+def _iniciar_app_server(
+    tmp_path, formato_falha=None, variaveis_ambiente=None, perfil=None
+):
     medicoes = [
         {
             "timestamp": "2026-03-05T10:00:00-03:00",
@@ -115,12 +136,35 @@ def _iniciar_app_server(tmp_path, formato_falha=None, variaveis_ambiente=None):
     ambiente = os.environ.copy()
     ambiente["DJANGO_SETTINGS_MODULE"] = "config.settings"
     ambiente["BVAPP_DATA_FILE"] = str(arquivo_dados)
+    ambiente["BVAPP_AUTH_DB_FILE"] = str(tmp_path / "auth.sqlite3")
     ambiente["PYTHONPATH"] = str(PROJECT_ROOT)
     ambiente.pop("BVAPP_TEST_EXPORT_FAILURE_FORMAT", None)
     if formato_falha:
         ambiente["BVAPP_TEST_EXPORT_FAILURE_FORMAT"] = formato_falha
     if variaveis_ambiente:
         ambiente.update(variaveis_ambiente)
+
+    if perfil:
+        subprocess.run(
+            [sys.executable, "manage.py", "migrate", "--noinput"],
+            cwd=PROJECT_ROOT,
+            env=ambiente,
+            check=True,
+            stdout=subprocess.DEVNULL,
+        )
+        nome_perfil, username = perfil
+        script = (
+            "from django.contrib.auth.models import User, Group; "
+            f"u=User.objects.create_user({username!r}, password='teste123'); "
+            f"g=Group.objects.create(name={nome_perfil!r}); u.groups.add(g)"
+        )
+        subprocess.run(
+            [sys.executable, "manage.py", "shell", "-c", script],
+            cwd=PROJECT_ROOT,
+            env=ambiente,
+            check=True,
+            stdout=subprocess.DEVNULL,
+        )
 
     processo = subprocess.Popen(
         [
