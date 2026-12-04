@@ -21,7 +21,7 @@ def autenticar_perfil_relatorio(page, base_url, username):
 
 def autenticar_usuario(page, base_url, username, destino):
     """Autentica um usuário e aguarda o caminho de redirecionamento esperado."""
-    page.goto(f"{base_url}/accounts/login/")
+    page.goto(f"{base_url}/accounts/login/?next={destino}")
     page.get_by_label("Usuário").fill(username)
     page.get_by_label("Senha").fill("teste123")
     page.get_by_role("button", name="Entrar").click()

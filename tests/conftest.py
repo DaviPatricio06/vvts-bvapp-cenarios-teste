@@ -12,3 +12,14 @@ def usuario_dashboard(db):
     )
     usuario.groups.add(Group.objects.create(name="Gestor"))
     return usuario
+
+
+@pytest.fixture
+def usuario_relatorio(db):
+    """Conta Gestor para os casos unitários de consulta do relatório."""
+    usuario = get_user_model().objects.create_user(
+        username="gestor-relatorio-teste",
+        password="senha-teste",
+    )
+    usuario.groups.add(Group.objects.create(name="Gestor"))
+    return usuario

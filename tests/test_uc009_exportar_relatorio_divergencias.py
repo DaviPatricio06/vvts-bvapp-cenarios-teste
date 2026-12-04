@@ -81,10 +81,14 @@ def test_gerar_excel_relatorio_cria_planilha_com_sete_colunas():
     assert "Solar Beta" in valores
 
 
-def test_exportacao_csv_respeita_filtros_da_consulta(tmp_path, monkeypatch):
+def test_exportacao_csv_respeita_filtros_da_consulta(
+    tmp_path, monkeypatch, usuario_relatorio
+):
     _configurar_dados(tmp_path, monkeypatch)
 
-    resposta = Client().post(
+    cliente = Client()
+    cliente.force_login(usuario_relatorio)
+    resposta = cliente.post(
         "/relatorio-divergencias/",
         {"formato": "csv", "usina": "Solar Alfa", "mes_ano": "03/2026"},
     )

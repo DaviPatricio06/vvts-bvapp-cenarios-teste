@@ -35,14 +35,18 @@ def test_filtrar_relatorio_combina_usina_e_mes_ano():
     assert resultado == [REGISTROS[0]]
 
 
-def test_pagina_aplica_filtros_selecionados(tmp_path, monkeypatch):
+def test_pagina_aplica_filtros_selecionados(
+    tmp_path, monkeypatch, usuario_relatorio
+):
     import json
 
     arquivo = tmp_path / "relatorio.json"
     arquivo.write_text(json.dumps(REGISTROS), encoding="utf-8")
     monkeypatch.setenv("BVAPP_DIVERGENCIAS_DATA_FILE", str(arquivo))
 
-    resposta = Client().get(
+    cliente = Client()
+    cliente.force_login(usuario_relatorio)
+    resposta = cliente.get(
         "/relatorio-divergencias/",
         {"usina": "Solar Alfa", "mes_ano": "03/2026"},
     )

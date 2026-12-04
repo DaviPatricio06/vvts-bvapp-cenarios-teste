@@ -68,6 +68,7 @@ def test_uc007_fp_exibe_campos_do_relatorio_divergencias(
 ):
     """Exibe as linhas recebidas e os sete campos enumerados no CA02."""
     from playwright.sync_api import sync_playwright
+    from functional_tests.helpers import autenticar_perfil_relatorio
 
     registros_esperados = [
         [
@@ -94,6 +95,9 @@ def test_uc007_fp_exibe_campos_do_relatorio_divergencias(
         browser = playwright.chromium.launch()
         try:
             page = browser.new_page()
+            autenticar_perfil_relatorio(
+                page, app_server_relatorio_divergencias, "gestor"
+            )
             page.goto(f"{app_server_relatorio_divergencias}/relatorio-divergencias/")
 
             assert page.get_by_role("heading", name="Relatório de divergências").is_visible()

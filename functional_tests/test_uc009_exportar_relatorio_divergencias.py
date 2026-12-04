@@ -70,11 +70,15 @@ def test_uc009_fp_exporta_relatorio_em_csv(app_server_relatorio_divergencias, tm
     import csv
 
     from playwright.sync_api import sync_playwright
+    from functional_tests.helpers import autenticar_perfil_relatorio
 
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
         try:
             page = browser.new_page(accept_downloads=True)
+            autenticar_perfil_relatorio(
+                page, app_server_relatorio_divergencias, "gestor"
+            )
             page.goto(f"{app_server_relatorio_divergencias}/relatorio-divergencias/")
             page.get_by_label("Formato de exportação").select_option("csv")
             with page.expect_download() as download_info:
@@ -107,11 +111,15 @@ def test_uc009_a1_exporta_relatorio_em_excel(app_server_relatorio_divergencias, 
     from zipfile import ZipFile
 
     from playwright.sync_api import sync_playwright
+    from functional_tests.helpers import autenticar_perfil_relatorio
 
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
         try:
             page = browser.new_page(accept_downloads=True)
+            autenticar_perfil_relatorio(
+                page, app_server_relatorio_divergencias, "gestor"
+            )
             page.goto(f"{app_server_relatorio_divergencias}/relatorio-divergencias/")
             page.get_by_label("Formato de exportação").select_option("excel")
             with page.expect_download() as download_info:
@@ -137,11 +145,15 @@ def test_uc009_a2_exporta_somente_o_relatorio_filtrado(app_server_relatorio_dive
     import csv
 
     from playwright.sync_api import sync_playwright
+    from functional_tests.helpers import autenticar_perfil_relatorio
 
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
         try:
             page = browser.new_page(accept_downloads=True)
+            autenticar_perfil_relatorio(
+                page, app_server_relatorio_divergencias, "gestor"
+            )
             page.goto(f"{app_server_relatorio_divergencias}/relatorio-divergencias/")
             page.get_by_label("Usina").select_option(label="Solar Alfa")
             page.get_by_label("Período").select_option(label="03/2026")

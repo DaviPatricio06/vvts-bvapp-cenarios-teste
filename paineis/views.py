@@ -6,7 +6,7 @@ from django.shortcuts import render
 from paineis.repositorio import carregar_medicoes
 from paineis.repositorio_dashboard import carregar_dashboard
 from paineis.servicos import filtrar_medicoes, gerar_csv, gerar_excel
-from paineis.permissoes import acesso_dashboard_requerido
+from paineis.permissoes import acesso_dashboard_requerido, acesso_relatorio_requerido
 from paineis.repositorio_divergencias import carregar_relatorio_divergencias
 from paineis.servicos_relatorio import (
     filtrar_relatorio_divergencias,
@@ -70,6 +70,7 @@ def consulta_medicoes(request):
     return render(request, "paineis/medicoes.html", contexto)
 
 
+@acesso_relatorio_requerido
 def visualizar_relatorio_divergencias(request):
     todos_registros = carregar_relatorio_divergencias()
     parametros = request.POST if request.method == "POST" else request.GET

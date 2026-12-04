@@ -30,10 +30,14 @@ def test_repositorio_carrega_linhas_do_relatorio_json(tmp_path, monkeypatch):
     assert carregar_relatorio_divergencias() == registros
 
 
-def test_pagina_exibe_os_sete_campos_do_relatorio(tmp_path, monkeypatch):
+def test_pagina_exibe_os_sete_campos_do_relatorio(
+    tmp_path, monkeypatch, usuario_relatorio
+):
     registros = _configurar_relatorio_temporario(tmp_path, monkeypatch)
 
-    resposta = Client().get("/relatorio-divergencias/")
+    cliente = Client()
+    cliente.force_login(usuario_relatorio)
+    resposta = cliente.get("/relatorio-divergencias/")
 
     assert resposta.status_code == 200
     for valor in registros[0].values():

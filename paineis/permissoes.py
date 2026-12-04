@@ -12,16 +12,23 @@ PERFIS_DASHBOARD = frozenset(
         "Técnico de Manutenção",
     }
 )
+PERFIS_RELATORIO = frozenset({"Gestor", "Tesoureiro"})
 
 
-def acesso_dashboard_requerido(view):
-    """Exige sessão autenticada com um dos perfis previstos no CA05."""
+def acesso_por_perfil_requerido(perfis):
+    """Cria um controle de acesso para uma coleção de nomes de grupos."""
+    def decorar(view):
+        @wraps(view)
+        @login_required
+        def _verificar_perfil(request, *args, **kwargs):
+            if not request.user.groups.filter(name__in=perfis).exists():
+                raise PermissionDenied
+            return view(request, *args, **kwargs)
 
-    @wraps(view)
-    @login_required
-    def _verificar_perfil(request, *args, **kwargs):
-        if not request.user.groups.filter(name__in=PERFIS_DASHBOARD).exists():
-            raise PermissionDenied
-        return view(request, *args, **kwargs)
+        return _verificar_perfil
 
-    return _verificar_perfil
+    return decorar
+
+
+acesso_dashboard_requerido = acesso_por_perfil_requerido(PERFIS_DASHBOARD)
+acesso_relatorio_requerido = acesso_por_perfil_requerido(PERFIS_RELATORIO)
