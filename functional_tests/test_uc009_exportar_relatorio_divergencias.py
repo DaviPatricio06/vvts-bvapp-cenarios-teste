@@ -73,7 +73,7 @@ def test_uc009_fp_exporta_relatorio_em_csv(app_server_relatorio_divergencias, tm
     from functional_tests.helpers import autenticar_perfil_relatorio
 
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch()
+        browser = playwright.chromium.launch(headless=False, slow_mo=500)
         try:
             page = browser.new_page(accept_downloads=True)
             autenticar_perfil_relatorio(
@@ -114,7 +114,7 @@ def test_uc009_a1_exporta_relatorio_em_excel(app_server_relatorio_divergencias, 
     from functional_tests.helpers import autenticar_perfil_relatorio
 
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch()
+        browser = playwright.chromium.launch(headless=False, slow_mo=500)
         try:
             page = browser.new_page(accept_downloads=True)
             autenticar_perfil_relatorio(
@@ -148,7 +148,7 @@ def test_uc009_a2_exporta_somente_o_relatorio_filtrado(app_server_relatorio_dive
     from functional_tests.helpers import autenticar_perfil_relatorio
 
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch()
+        browser = playwright.chromium.launch(headless=False, slow_mo=500)
         try:
             page = browser.new_page(accept_downloads=True)
             autenticar_perfil_relatorio(

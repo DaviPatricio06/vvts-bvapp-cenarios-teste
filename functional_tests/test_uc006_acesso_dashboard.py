@@ -16,7 +16,7 @@ def test_uc006_fp_a1_a2_perfis_autorizados_acessam_dashboard(
     base_url, username = app_server_dashboard_perfil
 
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch()
+        browser = playwright.chromium.launch(headless=False, slow_mo=500)
         try:
             page = browser.new_page()
             page.goto(f"{base_url}/accounts/login/")

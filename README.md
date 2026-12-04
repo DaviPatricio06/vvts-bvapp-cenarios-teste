@@ -171,6 +171,8 @@ O UC010 permite acesso ao relatório e à exportação para contas nos grupos `G
 
 ## Execução das suítes
 
+Os testes funcionais abrem o Chromium em modo visível. A opção `--headed` é aceita para deixar explícito esse modo; ela também pode ser usada ao rodar a suíte completa. Os testes unitários em `tests/` não abrem navegador.
+
 Os comandos por UC acima permitem rodar etapas isoladas. Para verificar o projeto inteiro:
 
 ```bash

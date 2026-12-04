@@ -92,7 +92,7 @@ def test_uc007_fp_exibe_campos_do_relatorio_divergencias(
     ]
 
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch()
+        browser = playwright.chromium.launch(headless=False, slow_mo=500)
         try:
             page = browser.new_page()
             autenticar_perfil_relatorio(

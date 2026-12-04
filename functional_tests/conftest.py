@@ -10,9 +10,19 @@ from urllib.error import HTTPError, URLError
 from urllib.request import urlopen
 
 import pytest
+from playwright.sync_api import sync_playwright
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
+
+def pytest_addoption(parser):
+    parser.addoption(
+        "--headed",
+        action="store_true",
+        default=False,
+        help="Executa os testes funcionais com o navegador visível (padrão).",
+    )
 
 
 @pytest.fixture
@@ -20,6 +30,26 @@ def app_server(tmp_path):
     """Inicia o app Django e fornece dados JSON temporários para o UC001."""
     with _iniciar_app_server(tmp_path) as url:
         yield url
+
+
+@pytest.fixture(scope="session")
+def navegador():
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(
+            headless=False,
+            slow_mo=50,
+        )
+        yield browser
+        browser.close()
+
+
+@pytest.fixture
+def page(navegador):
+    contexto = navegador.new_context(locale="pt-BR")
+    pagina = contexto.new_page()
+    pagina.set_default_timeout(5000)
+    yield pagina
+    contexto.close()
 
 
 @pytest.fixture(params=("csv", "excel"))
@@ -54,7 +84,9 @@ def app_server_dashboard(dados_dashboard_json, tmp_path):
     """Inicia o app com uma massa JSON conhecida para o UC003."""
     with _iniciar_app_server(
         tmp_path,
-        variaveis_ambiente={"BVAPP_DASHBOARD_DATA_FILE": str(dados_dashboard_json)},
+        variaveis_ambiente={
+            "BVAPP_DASHBOARD_DATA_FILE": str(dados_dashboard_json)
+        },
         perfil=("Gestor", "gestor"),
     ) as url:
         yield url
@@ -65,7 +97,9 @@ def app_server_dashboard_atualizacao(dados_dashboard_json, tmp_path):
     """Inicia o servidor e fornece o arquivo para simular nova geração."""
     with _iniciar_app_server(
         tmp_path,
-        variaveis_ambiente={"BVAPP_DASHBOARD_DATA_FILE": str(dados_dashboard_json)},
+        variaveis_ambiente={
+            "BVAPP_DASHBOARD_DATA_FILE": str(dados_dashboard_json)
+        },
         perfil=("Gestor", "gestor"),
     ) as url:
         yield url, dados_dashboard_json
@@ -77,9 +111,12 @@ def app_server_dashboard_inversor_offline(dados_dashboard_json, tmp_path):
     dados = json.loads(dados_dashboard_json.read_text(encoding="utf-8"))
     dados["inversores"][1]["status"] = "Offline"
     dados_dashboard_json.write_text(json.dumps(dados), encoding="utf-8")
+
     with _iniciar_app_server(
         tmp_path,
-        variaveis_ambiente={"BVAPP_DASHBOARD_DATA_FILE": str(dados_dashboard_json)},
+        variaveis_ambiente={
+            "BVAPP_DASHBOARD_DATA_FILE": str(dados_dashboard_json)
+        },
         perfil=("Gestor", "gestor"),
     ) as url:
         yield url
@@ -98,7 +135,9 @@ def app_server_dashboard_perfil(request, dados_dashboard_json, tmp_path):
     perfil, username = request.param
     with _iniciar_app_server(
         tmp_path,
-        variaveis_ambiente={"BVAPP_DASHBOARD_DATA_FILE": str(dados_dashboard_json)},
+        variaveis_ambiente={
+            "BVAPP_DASHBOARD_DATA_FILE": str(dados_dashboard_json)
+        },
         perfil=(perfil, username),
     ) as url:
         yield url, username
@@ -133,12 +172,16 @@ def dados_relatorio_divergencias_json(tmp_path):
 
 
 @pytest.fixture
-def app_server_relatorio_divergencias(dados_relatorio_divergencias_json, tmp_path):
+def app_server_relatorio_divergencias(
+    dados_relatorio_divergencias_json, tmp_path
+):
     """Servidor com exemplos precomputados de divergência para o UC007."""
     with _iniciar_app_server(
         tmp_path,
         variaveis_ambiente={
-            "BVAPP_DIVERGENCIAS_DATA_FILE": str(dados_relatorio_divergencias_json)
+            "BVAPP_DIVERGENCIAS_DATA_FILE": str(
+                dados_relatorio_divergencias_json
+            )
         },
         perfil=("Gestor", "gestor"),
     ) as url:
@@ -161,7 +204,9 @@ def app_server_relatorio_perfil(
     with _iniciar_app_server(
         tmp_path,
         variaveis_ambiente={
-            "BVAPP_DIVERGENCIAS_DATA_FILE": str(dados_relatorio_divergencias_json)
+            "BVAPP_DIVERGENCIAS_DATA_FILE": str(
+                dados_relatorio_divergencias_json
+            )
         },
         perfil=(perfil, username),
     ) as url:
@@ -206,8 +251,10 @@ def _iniciar_app_server(
     ambiente["BVAPP_AUTH_DB_FILE"] = str(tmp_path / "auth.sqlite3")
     ambiente["PYTHONPATH"] = str(PROJECT_ROOT)
     ambiente.pop("BVAPP_TEST_EXPORT_FAILURE_FORMAT", None)
+
     if formato_falha:
         ambiente["BVAPP_TEST_EXPORT_FAILURE_FORMAT"] = formato_falha
+
     if variaveis_ambiente:
         ambiente.update(variaveis_ambiente)
 
@@ -246,10 +293,14 @@ def _iniciar_app_server(
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
+
     try:
         for _ in range(50):
             if processo.poll() is not None:
-                raise RuntimeError("O servidor Django encerrou antes de iniciar.")
+                raise RuntimeError(
+                    "O servidor Django encerrou antes de iniciar."
+                )
+
             try:
                 with urlopen(url, timeout=0.2):
                     break
@@ -258,7 +309,9 @@ def _iniciar_app_server(
             except URLError:
                 time.sleep(0.1)
         else:
-            raise RuntimeError("O servidor Django não iniciou no tempo esperado.")
+            raise RuntimeError(
+                "O servidor Django não iniciou no tempo esperado."
+            )
 
         yield url
     finally:
