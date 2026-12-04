@@ -31,8 +31,8 @@ def app_server_com_falha_exportacao(tmp_path, request):
 
 
 @pytest.fixture
-def app_server_dashboard(tmp_path):
-    """Inicia o app com uma massa JSON conhecida para o UC003."""
+def dados_dashboard_json(tmp_path):
+    """Cria um arquivo JSON temporário usado nos testes de dashboard."""
     dados_dashboard = {
         "usina": "Solar Alfa",
         "geracao_atual": {"valor": "184.5", "unidade": "kWh"},
@@ -46,11 +46,27 @@ def app_server_dashboard(tmp_path):
     }
     arquivo_dashboard = tmp_path / "dashboard.json"
     arquivo_dashboard.write_text(json.dumps(dados_dashboard), encoding="utf-8")
+    return arquivo_dashboard
+
+
+@pytest.fixture
+def app_server_dashboard(dados_dashboard_json, tmp_path):
+    """Inicia o app com uma massa JSON conhecida para o UC003."""
     with _iniciar_app_server(
         tmp_path,
-        variaveis_ambiente={"BVAPP_DASHBOARD_DATA_FILE": str(arquivo_dashboard)},
+        variaveis_ambiente={"BVAPP_DASHBOARD_DATA_FILE": str(dados_dashboard_json)},
     ) as url:
         yield url
+
+
+@pytest.fixture
+def app_server_dashboard_atualizacao(dados_dashboard_json, tmp_path):
+    """Inicia o servidor e fornece o arquivo para simular nova geração."""
+    with _iniciar_app_server(
+        tmp_path,
+        variaveis_ambiente={"BVAPP_DASHBOARD_DATA_FILE": str(dados_dashboard_json)},
+    ) as url:
+        yield url, dados_dashboard_json
 
 
 @contextmanager

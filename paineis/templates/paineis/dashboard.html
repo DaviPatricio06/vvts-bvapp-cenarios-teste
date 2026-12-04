@@ -33,9 +33,9 @@
         <h2 id="titulo-indicadores">Indicadores de desempenho</h2>
         <ul>
           {% for indicador in dashboard.indicadores_desempenho %}
-            <li>
+            <li data-indicador="{{ indicador.nome }}">
               <strong>{{ indicador.nome }}</strong>:
-              <span>{{ indicador.valor }}{% if indicador.unidade %} {{ indicador.unidade }}{% endif %}</span>
+              <span data-valor-indicador>{{ indicador.valor }}{% if indicador.unidade %} {{ indicador.unidade }}{% endif %}</span>
             </li>
           {% endfor %}
         </ul>
@@ -48,11 +48,45 @@
         <thead><tr><th>Inversor</th><th>Status</th></tr></thead>
         <tbody>
           {% for inversor in dashboard.inversores %}
-            <tr><td>{{ inversor.codigo }}</td><td>{{ inversor.status }}</td></tr>
+            <tr data-inversor="{{ inversor.codigo }}">
+              <td>{{ inversor.codigo }}</td><td data-status>{{ inversor.status }}</td>
+            </tr>
           {% endfor %}
         </tbody>
       </table>
     </section>
   </main>
+  <script>
+    const intervaloAtualizacao = 15 * 60 * 1000;
+    const urlDadosDashboard = "{% url 'dashboard_dados' %}";
+
+    async function atualizarDashboard() {
+      const resposta = await fetch(urlDadosDashboard, { cache: "no-store" });
+      if (!resposta.ok) return;
+
+      const dados = await resposta.json();
+      const geracao = document.querySelector('[data-testid="geracao-atual"]');
+      if (dados.geracao_atual && geracao) {
+        geracao.textContent = `${dados.geracao_atual.valor} ${dados.geracao_atual.unidade}`;
+      }
+
+      for (const inversor of dados.inversores || []) {
+        const linha = Array.from(document.querySelectorAll("[data-inversor]"))
+          .find((item) => item.dataset.inversor === inversor.codigo);
+        if (linha) linha.querySelector("[data-status]").textContent = inversor.status;
+      }
+
+      for (const indicador of dados.indicadores_desempenho || []) {
+        const linha = Array.from(document.querySelectorAll("[data-indicador]"))
+          .find((item) => item.dataset.indicador === indicador.nome);
+        if (linha) {
+          const unidade = indicador.unidade ? ` ${indicador.unidade}` : "";
+          linha.querySelector("[data-valor-indicador]").textContent = `${indicador.valor}${unidade}`;
+        }
+      }
+    }
+
+    window.setInterval(atualizarDashboard, intervaloAtualizacao);
+  </script>
 </body>
 </html>

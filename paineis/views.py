@@ -1,6 +1,6 @@
 import os
 
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
 
 from paineis.repositorio import carregar_medicoes
@@ -70,3 +70,9 @@ def visualizar_dashboard(request):
         "paineis/dashboard.html",
         {"dashboard": dados_dashboard},
     )
+
+
+def obter_dados_dashboard(request):
+    resposta = JsonResponse(carregar_dashboard())
+    resposta["Cache-Control"] = "no-store"
+    return resposta

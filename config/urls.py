@@ -4,6 +4,7 @@ from django.urls import path
 from paineis import views
 
 urlpatterns = [
+    path("dashboard/dados/", views.obter_dados_dashboard, name="dashboard_dados"),
     path("dashboard/", views.visualizar_dashboard, name="dashboard"),
     path("medicoes/", views.consulta_medicoes, name="consulta_medicoes"),
     # associação de /paineis/novo/ à view
