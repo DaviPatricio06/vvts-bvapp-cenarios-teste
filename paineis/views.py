@@ -1,33 +1,12 @@
 import os
-from functools import wraps
 
-from django.core.exceptions import PermissionDenied
-from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
 
 from paineis.repositorio import carregar_medicoes
 from paineis.repositorio_dashboard import carregar_dashboard
 from paineis.servicos import filtrar_medicoes, gerar_csv, gerar_excel
-
-
-PERFIS_DASHBOARD = {
-    "Gestor",
-    "Operador de Usina",
-    "Técnico de Manutenção",
-}
-
-
-def acesso_dashboard_requerido(view):
-    """Exige sessão autenticada com um dos perfis previstos no CA05."""
-    @wraps(view)
-    @login_required
-    def _verificar_perfil(request, *args, **kwargs):
-        if not request.user.groups.filter(name__in=PERFIS_DASHBOARD).exists():
-            raise PermissionDenied
-        return view(request, *args, **kwargs)
-
-    return _verificar_perfil
+from paineis.permissoes import acesso_dashboard_requerido
 
 
 def pagina_inclusao_painel(request):
