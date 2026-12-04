@@ -105,8 +105,8 @@ def app_server_dashboard_perfil(request, dados_dashboard_json, tmp_path):
 
 
 @pytest.fixture
-def app_server_relatorio_divergencias(tmp_path):
-    """Servidor com exemplos precomputados de divergência para o UC007."""
+def dados_relatorio_divergencias_json(tmp_path):
+    """Massa local de demonstração compartilhada pelos testes de relatório."""
     dados = [
         {
             "mes_ano": "03/2026",
@@ -129,9 +129,17 @@ def app_server_relatorio_divergencias(tmp_path):
     ]
     arquivo = tmp_path / "relatorio_divergencias.json"
     arquivo.write_text(json.dumps(dados), encoding="utf-8")
+    return arquivo
+
+
+@pytest.fixture
+def app_server_relatorio_divergencias(dados_relatorio_divergencias_json, tmp_path):
+    """Servidor com exemplos precomputados de divergência para o UC007."""
     with _iniciar_app_server(
         tmp_path,
-        variaveis_ambiente={"BVAPP_DIVERGENCIAS_DATA_FILE": str(arquivo)},
+        variaveis_ambiente={
+            "BVAPP_DIVERGENCIAS_DATA_FILE": str(dados_relatorio_divergencias_json)
+        },
         perfil=("Gestor", "gestor"),
     ) as url:
         yield url
@@ -145,25 +153,16 @@ def app_server_relatorio_divergencias(tmp_path):
     ),
     ids=("gestor", "tesoureiro", "operador"),
 )
-def app_server_relatorio_perfil(request, tmp_path):
+def app_server_relatorio_perfil(
+    request, tmp_path, dados_relatorio_divergencias_json
+):
     """Servidor com conta em cada perfil coberto pelo UC010."""
-    dados = [
-        {
-            "mes_ano": "03/2026",
-            "usina": "Solar Alfa",
-            "energia_medida": "1.000 kWh",
-            "energia_faturada": "950 kWh",
-            "diferenca_absoluta": "50 kWh",
-            "diferenca_percentual": "5,26%",
-            "status": "Fora da tolerância",
-        }
-    ]
-    arquivo = tmp_path / "relatorio_divergencias.json"
-    arquivo.write_text(json.dumps(dados), encoding="utf-8")
     perfil, username = request.param
     with _iniciar_app_server(
         tmp_path,
-        variaveis_ambiente={"BVAPP_DIVERGENCIAS_DATA_FILE": str(arquivo)},
+        variaveis_ambiente={
+            "BVAPP_DIVERGENCIAS_DATA_FILE": str(dados_relatorio_divergencias_json)
+        },
         perfil=(perfil, username),
     ) as url:
         yield url, username, perfil
