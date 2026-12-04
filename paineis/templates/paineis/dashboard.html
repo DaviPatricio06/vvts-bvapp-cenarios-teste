@@ -60,6 +60,28 @@
     const intervaloAtualizacao = 15 * 60 * 1000;
     const urlDadosDashboard = "{% url 'dashboard_dados' %}";
 
+    function localizarLinha(seletor, atributo, valor) {
+      return Array.from(document.querySelectorAll(seletor))
+        .find((item) => item.dataset[atributo] === valor);
+    }
+
+    function atualizarInversores(inversores) {
+      for (const inversor of inversores || []) {
+        const linha = localizarLinha("[data-inversor]", "inversor", inversor.codigo);
+        if (linha) linha.querySelector("[data-status]").textContent = inversor.status;
+      }
+    }
+
+    function atualizarIndicadores(indicadores) {
+      for (const indicador of indicadores || []) {
+        const linha = localizarLinha("[data-indicador]", "indicador", indicador.nome);
+        if (linha) {
+          const unidade = indicador.unidade ? ` ${indicador.unidade}` : "";
+          linha.querySelector("[data-valor-indicador]").textContent = `${indicador.valor}${unidade}`;
+        }
+      }
+    }
+
     async function atualizarDashboard() {
       const resposta = await fetch(urlDadosDashboard, { cache: "no-store" });
       if (!resposta.ok) return;
@@ -69,21 +91,8 @@
       if (dados.geracao_atual && geracao) {
         geracao.textContent = `${dados.geracao_atual.valor} ${dados.geracao_atual.unidade}`;
       }
-
-      for (const inversor of dados.inversores || []) {
-        const linha = Array.from(document.querySelectorAll("[data-inversor]"))
-          .find((item) => item.dataset.inversor === inversor.codigo);
-        if (linha) linha.querySelector("[data-status]").textContent = inversor.status;
-      }
-
-      for (const indicador of dados.indicadores_desempenho || []) {
-        const linha = Array.from(document.querySelectorAll("[data-indicador]"))
-          .find((item) => item.dataset.indicador === indicador.nome);
-        if (linha) {
-          const unidade = indicador.unidade ? ` ${indicador.unidade}` : "";
-          linha.querySelector("[data-valor-indicador]").textContent = `${indicador.valor}${unidade}`;
-        }
-      }
+      atualizarInversores(dados.inversores);
+      atualizarIndicadores(dados.indicadores_desempenho);
     }
 
     window.setInterval(atualizarDashboard, intervaloAtualizacao);
