@@ -13,6 +13,6 @@ As dúvidas abaixo vêm das lacunas apontadas no walkthrough e no backlog das qu
 | D07 | 23842 / CA05 25114 | A implementação permite os três grupos listados; hoje perfil autenticado não listado recebe HTTP 403 e usuário sem sessão é redirecionado ao login. Confirmar se essa política e essas respostas são as esperadas. | UC006 |
 | D08 | 23865 / CA01-CA02 24952-24953 | A tela exibe as linhas e os status recebidos no JSON, sem calcular nem filtrar. Confirmar se a fonte deve fornecer somente itens acima da tolerância ou todas as faturas, além da fórmula percentual, energia de referência e origem/valor da tolerância. | UC007 |
 | D09 | 23865 / CA03 24956 | O UC008 usa o texto `MM/AAAA` presente no cenário e permite combinar os dois campos; os filtros isolados também funcionam por decisão técnica. Confirmar formato oficial e se o uso isolado deve ser suportado. | UC008 |
-| D10 | 23865 / CA04 24958 | A exportação respeita os filtros? Quais colunas inclui e como informa falha? | UC009 |
+| D10 | 23865 / CA04 24958 | A implementação exporta as linhas filtradas e os sete campos exibidos em tela, em CSV ou XLSX. Confirmar se o arquivo deve acompanhar os filtros, quais colunas são oficiais e como informar falha na geração. | UC009 |
 | D11 | 23865 / CA05 24959 | Gestor e Tesoureiro são os únicos perfis? Como o acesso de outros perfis é negado? | UC010 |
 | D12 | 28874 (sem CA; US 28875 e Tasks 28876-28877) | Qual diferença em relação à exportação de medições 23838? Faltam perfis, formato, colunas, filtros, resultado de sucesso e de falha. | UC011 |

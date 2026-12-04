@@ -21,7 +21,9 @@
 | Feature 23842, CA05 (25114), UC006 FP/A1/A2 | Usuários nos três perfis listados entram e veem o dashboard e seus dados | `config/settings.py`, `config/urls.py`, `paineis/permissoes.py`, `paineis/templates/registration/login.html` | `test_perfis_previstos_podem_acessar_dashboard`; `test_uc006_fp_a1_a2_perfis_autorizados_acessam_dashboard` | Implementado; três testes unitários e três funcionais passaram |
 | UC006, A3/A4 | Perfil não listado e usuário sem autenticação | `paineis/permissoes.py`, `config/settings.py` | Não automatizado como critério porque D07 está sem definição | Comportamento técnico provisório: HTTP 403 para perfil não listado e redirecionamento ao login para anônimo; confirmar com stakeholders |
 | Feature 23865, CA01 (24952) e CA02 (24953), UC007 FP | Exibe linhas e os sete campos enumerados no CA02 | `paineis/repositorio_divergencias.py`, `paineis/views.py`, `paineis/templates/paineis/relatorio_divergencias.html` | `test_repositorio_carrega_linhas_do_relatorio_json`; `test_pagina_exibe_os_sete_campos_do_relatorio`; `test_uc007_fp_exibe_campos_do_relatorio_divergencias` | Implementado como exibição dos registros fornecidos no JSON; dois testes unitários e o Playwright passaram. Cálculo e seleção por tolerância permanecem em D08 |
-| Feature 23865, CA03 (24956), UC008 FP | Filtra relatório pela combinação de usina e mês/ano | `paineis/servicos_relatorio.py`, `paineis/views.py`, `paineis/templates/paineis/relatorio_divergencias.html` | `test_filtrar_relatorio_combina_usina_e_mes_ano`; `test_pagina_aplica_filtros_selecionados`; `test_uc008_fp_filtra_relatorio_por_usina_e_mes_ano` | Implementado e coberto por dois testes unitários; Playwright pendente de validação local. Formato oficial e filtros isolados continuam em D09 |
+| Feature 23865, CA03 (24956), UC008 FP | Filtra relatório pela combinação de usina e mês/ano | `paineis/servicos_relatorio.py`, `paineis/views.py`, `paineis/templates/paineis/relatorio_divergencias.html` | `test_filtrar_relatorio_combina_usina_e_mes_ano`; `test_pagina_aplica_filtros_selecionados`; `test_uc008_fp_filtra_relatorio_por_usina_e_mes_ano` | Implementado; dois testes unitários e os testes funcionais UC007/UC008 passaram. Formato oficial e filtros isolados continuam em D09 |
+| Feature 23865, CA04 (24958), UC009 FP/A1 | Exporta o relatório em CSV ou Excel | `paineis/servicos.py`, `paineis/servicos_relatorio.py`, `paineis/views.py`, `paineis/templates/paineis/relatorio_divergencias.html` | `test_gerar_csv_relatorio_exporta_cabecalhos_e_registros`; `test_gerar_excel_relatorio_cria_planilha_com_sete_colunas`; `test_uc009_fp_exporta_relatorio_em_csv`; `test_uc009_a1_exporta_relatorio_em_excel` | Implementado; três testes unitários passaram. Playwright pendente de validação local |
+| UC009, A2 | Exportação após aplicar filtros | Serviço e view do relatório | `test_exportacao_csv_respeita_filtros_da_consulta`; `test_uc009_a2_exporta_somente_o_relatorio_filtrado` | A implementação exporta o mesmo conjunto filtrado exibido na tela; decisão provisória a confirmar em D10 |
 
 ## Fonte dos dados
 
@@ -39,6 +41,7 @@ As medições são carregadas por `paineis/repositorio.py` a partir de `paineis/
 - **D07 (UC006):** os três grupos do CA05 podem acessar a página e a API de dados. A implementação atual retorna 403 para usuário autenticado sem um desses grupos e redireciona visitantes ao login; essas respostas são decisões provisórias até confirmação.
 - **D08 (UC007):** a tela exibe as linhas recebidas no JSON, incluindo os valores e status já preparados. Não calcula diferenças nem determina quais linhas excedem tolerância; confirmar se a fonte deve enviar apenas divergências ou todas as faturas e definir a fórmula, a base e a tolerância.
 - **D09 (UC008):** a tela usa o texto `MM/AAAA` dos dados e permite combinar os filtros. Campos vazios permanecem opcionais na implementação, então cada filtro pode ser usado isoladamente; confirmar se esse formato e comportamento correspondem à regra de negócio.
+- **D10 (UC009):** CSV e XLSX usam os sete campos mostrados na interface e exportam os resultados filtrados atuais. Confirmar se esse é o escopo esperado, quais colunas devem compor o arquivo e qual mensagem/tratamento deve ocorrer diante de falha.
 
 ## Comandos de verificação
 
@@ -59,7 +62,9 @@ uv run pytest -q tests/test_uc007_relatorio_divergencias.py
 uv run pytest -q functional_tests/test_uc007_relatorio_divergencias.py
 uv run pytest -q tests/test_uc008_filtros_relatorio_divergencias.py
 uv run pytest -q functional_tests/test_uc008_filtros_relatorio_divergencias.py
+uv run pytest -q tests/test_uc009_exportar_relatorio_divergencias.py
+uv run pytest -q functional_tests/test_uc009_exportar_relatorio_divergencias.py
 uv run python manage.py check
 ```
 
-Na validação local, UCs 001 a 007 foram aprovados pelo usuário; UC007 passou com dois testes unitários e um funcional. UC008 passou com 18 testes unitários no conjunto e o Django check; o Playwright de UC008 aguarda validação local.
+Na validação local, UCs 001 a 008 foram aprovados pelo usuário; UC008 passou junto ao UC007 com dois testes funcionais. UC009 passou com três testes unitários; a suíte contém 21 testes unitários aprovados e o Django check passou. Os testes funcionais do UC009 aguardam validação local.

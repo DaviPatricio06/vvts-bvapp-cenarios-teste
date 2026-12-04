@@ -71,4 +71,12 @@ Após GREEN e REFACTOR, o teste unitário do UC007 passou com **2 passed**, a su
 2. **GREEN — `1cdea85`** (`feat: filtrar divergencias por usina e periodo UC008 - GREEN`): adicionados filtros combinados por usina e pelo texto mês/ano, com opções derivadas das linhas disponíveis no JSON.
 3. **REFACTOR — `c92b7ba`** (`refactor: centralizar opcoes de filtro do relatorio`): extraída a geração de opções distintas para uma função reutilizável que mantém a ordem da fonte.
 
-Após GREEN e REFACTOR, `uv run pytest -q tests` passou com **18 testes**, o Django check passou e os testes funcionais de UC007/UC008 foram coletados. O Playwright de UC008 aguarda validação local. D09 registra que o formato mostrado no cenário (`MM/AAAA`) foi adotado como escolha técnica e que campos isolados também são aceitos, sem cenário automatizado para esses fluxos.
+Após GREEN e REFACTOR, `uv run pytest -q tests` passou com **18 testes**, o Django check passou e os testes funcionais de UC007/UC008 foram coletados. Na validação local do usuário, UC007 e UC008 passaram juntos com **2 passed em 1,33 s**. D09 registra que o formato mostrado no cenário (`MM/AAAA`) foi adotado como escolha técnica e que campos isolados também são aceitos, sem cenário automatizado para esses fluxos.
+
+## Exportação do relatório de divergências — UC009
+
+1. **RED — `2ed93d7`** (`test: adicionar exportacao do UC009 - RED`): os testes unitários falharam na coleta porque os geradores de relatório ainda não existiam; foram adicionados cenários Playwright para CSV, Excel e exportação após filtro.
+2. **GREEN — `6f0b7bd`** (`feat: exportar relatorio em CSV e Excel UC009 - GREEN`): implementados downloads CSV/XLSX com os sete campos apresentados na tela. A exportação usa os filtros atuais, escolha técnica provisória enquanto D10 está aberta.
+3. **REFACTOR — `b77e6a0`** (`refactor: centralizar montagem da exportacao do UC009`): a seleção de conteúdo, MIME type e nome do arquivo foi centralizada no serviço do relatório.
+
+Após GREEN e REFACTOR, `uv run pytest -q tests` passou com **21 testes**, incluindo três testes unitários de exportação, e o Django check passou. Os três testes funcionais Playwright foram coletados e aguardam execução local. O cenário de falha não recebeu expectativa automatizada porque D10 não define a resposta; a view ainda não trata esse erro.
