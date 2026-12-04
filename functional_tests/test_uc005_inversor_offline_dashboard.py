@@ -57,14 +57,14 @@ Autor: Davi Patricio de Lima
 # ---------------------------------------------------------------
 # [D06] Qual evento ou intervalo sem comunicação caracteriza “offline”? Qual elemento visual deve destacar o inversor (rótulo, ícone, cor ou combinação)?
 
+from functional_tests.helpers import autenticar_perfil_dashboard
+
 
 def test_uc005_fp_destaca_visualmente_o_inversor_offline(
     app_server_dashboard_inversor_offline,
 ):
     """Confere destaque e associação do status offline ao INV-02."""
     from playwright.sync_api import sync_playwright
-
-from functional_tests.helpers import autenticar_perfil_dashboard
 
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
