@@ -9,3 +9,8 @@ def filtrar_relatorio_divergencias(registros, usina="", mes_ano=""):
         if (not usina or registro["usina"] == usina)
         and (not mes_ano or registro["mes_ano"] == mes_ano)
     ]
+
+
+def opcoes_filtro_relatorio(registros, campo):
+    """Retorna valores distintos na ordem em que aparecem na fonte."""
+    return list(dict.fromkeys(registro[campo] for registro in registros))
